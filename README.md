@@ -1,6 +1,6 @@
 # Pinyol · web
 
-Plantilla estàtica (HTML, CSS i JavaScript, sense dependències) publicada amb GitHub Pages.
+Plantilla bàsica en blanc i negre (HTML, CSS i JavaScript, sense dependències) publicada amb GitHub Pages: https://yue3011.github.io/Pinyol/
 
 ## Pàgines
 - `index.html` · Inici
@@ -11,7 +11,7 @@ Plantilla estàtica (HTML, CSS i JavaScript, sense dependències) publicada amb 
 ## On canviar coses
 - **Colors i fonts:** a dalt de tot de `assets/css/style.css` (variables `:root`).
 - **Animacions i interaccions:** `assets/js/main.js`.
-- **Il·lustracions de mostra:** `assets/img/sprite.svg`. Per posar fotos reals, substitueix `<svg class="char ..."><use .../></svg>` per `<img src="assets/img/la-teva-foto.jpg" alt="...">`.
+- **Imatges:** les caixes grises (`<div class="ph" ...>`) marquen on aniran les fotos. Per posar-ne una, afegeix dins la caixa `<img src="assets/img/foto.jpg" alt="..." style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`.
 - **Formulari:** ara només mostra un missatge de "gràcies". Per rebre els missatges al correu, connecta'l a un servei com Formspree (vegeu el `TODO` a `main.js`).
 
 Els textos són *lorem ipsum* de mostra.

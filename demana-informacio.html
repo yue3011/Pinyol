@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pinyol · Demana informació</title>
-  <meta name="description" content="Demana informació · Pinyol">
+  <meta name="description" content="Pinyol · Lorem ipsum dolor sit amet.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -16,8 +16,8 @@
   <header class="site-header">
     <div class="container">
       <nav class="nav" aria-label="Principal">
-        <a class="logo" href="index.html" aria-label="Pinyol, inici"><svg class="" aria-hidden="true"><use href="assets/img/sprite.svg#seed"></use></svg>Pinyol</a>
-        <button class="menu-toggle" aria-label="Obre el menú" aria-expanded="false"><span></span><span></span><span></span></button>
+        <a class="logo" href="index.html" aria-label="Pinyol, inici"><span style="--i:0">P</span><span style="--i:1">i</span><span style="--i:2">n</span><span style="--i:3">y</span><span style="--i:4">o</span><span style="--i:5">l</span></a>
+        <button class="menu-toggle" aria-label="Obre el menú" aria-expanded="false"><span></span><span></span></button>
         <ul class="nav-links">
           <li><a href="index.html">Inici</a></li>
           <li><a href="sobre-nosaltres.html">Sobre nosaltres</a></li>
@@ -29,29 +29,25 @@
   </header>
   <main>
 
-    <section class="page-hero" style="--tone:var(--peach)">
-      <svg class="char l float c-white" aria-hidden="true"><use href="assets/img/sprite.svg#bunny"></use></svg>
-      <svg class="char r float d2 c-accent" aria-hidden="true"><use href="assets/img/sprite.svg#seed"></use></svg>
-      <span class="confetti c6 float d1"><svg class="" aria-hidden="true"><use href="assets/img/sprite.svg#heart"></use></svg></span>
-      <span class="confetti c4 float" style="left:30%;top:20%"></span>
+    <section class="page-hero">
       <div class="container">
         <div class="crumbs" data-reveal><a href="index.html">Inici</a><span>/</span><span>Demana informació</span></div>
-        <h1 data-split>Parlem? <em>Escriu-nos</em></h1>
-        <p class="lead" data-reveal style="--d:.35s">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Et respondrem al més aviat possible.</p>
+        <div class="page-hero-grid">
+          <h1 data-split>Demana informació</h1>
+          <p class="lead" data-reveal style="--d:.3s">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Et respondrem al més aviat possible.</p>
+        </div>
       </div>
-      <div class="wave" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 40c120-40 240-40 360 0s240 40 360 0 240-40 360 0 240 40 360 0v50H0z" fill="currentColor"/></svg></div>
     </section>
-
-    <section class="section" style="padding-top:60px">
+    <section class="section" style="padding-top:80px">
       <div class="container contact-grid">
-        <div class="form-card" data-reveal="left">
+        <div class="form-wrap" data-reveal>
           <form id="contact-form" novalidate>
             <div class="form-grid">
               <div class="field"><input id="f-name" name="nom" type="text" placeholder=" " required><label for="f-name">Nom i cognoms *</label></div>
               <div class="field"><input id="f-email" name="email" type="email" placeholder=" " required><label for="f-email">Correu electrònic *</label></div>
               <div class="field"><input id="f-phone" name="telefon" type="tel" placeholder=" "><label for="f-phone">Telèfon</label></div>
               <div class="field"><select id="f-kit" name="kit"><option>Encara no ho sé</option><option>Kit Lorem</option><option>Kit Ipsum</option><option>Kit Dolor</option><option>Kit Sit Amet</option><option>Kit Tempor</option><option>Kit Magna</option><option>Kit Aliqua</option><option>Kit Veniam</option><option>Kit Nostrud</option></select><label for="f-kit">Quin kit t'interessa?</label></div>
-              <div class="full">
+              <div class="full group">
                 <span class="group-label">Per a què el vols?</span>
                 <div class="radio-chips">
                   <input type="radio" name="motiu" id="m1" value="lorem" checked><label for="m1">Lorem ipsum</label>
@@ -61,82 +57,74 @@
                 </div>
               </div>
               <div class="field full"><textarea id="f-msg" name="missatge" placeholder=" " required></textarea><label for="f-msg">Explica'ns què necessites *</label></div>
-              <label class="check full"><input type="checkbox" required> He llegit i accepto la política de privacitat. Lorem ipsum dolor sit amet.</label>
+              <label class="check full"><input type="checkbox" required> He llegit i accepto la política de privacitat.</label>
               <div class="form-actions full">
-                <small style="color:var(--ink-soft)">* Camps obligatoris</small>
-                <button class="btn" type="submit">Envia la sol·licitud <svg class="icon" aria-hidden="true"><use href="assets/img/sprite.svg#arrow"></use></svg></button>
+                <small>* Camps obligatoris</small>
+                <button class="btn" type="submit">Envia la sol·licitud <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               </div>
             </div>
           </form>
           <div class="form-success" aria-live="polite">
-            <svg class="" aria-hidden="true"><use href="assets/img/sprite.svg#seed"></use></svg>
-            <h2>Gràcies! <em>Missatge enviat</em></h2>
+            <div class="check-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h2>Gràcies, missatge enviat.</h2>
             <p>Lorem ipsum dolor sit amet, et respondrem molt aviat.</p>
-            <button class="btn btn--ghost" data-reset>Envia'n un altre</button>
+            <button class="btn btn--outline" data-reset>Envia'n un altre</button>
           </div>
         </div>
-        <aside class="info-stack" data-stagger=".12">
-          <div class="info-card" style="--tone:var(--butter)"><div class="ico"><svg class="c-accent" aria-hidden="true"><use href="assets/img/sprite.svg#heart"></use></svg></div><div><h3>Correu</h3><p>hola@pinyol.cat<br>Lorem ipsum dolor</p></div></div>
-          <div class="info-card" style="--tone:var(--sky)"><div class="ico"><svg class="c-accent" aria-hidden="true"><use href="assets/img/sprite.svg#star"></use></svg></div><div><h3>Telèfon</h3><p>+34 000 000 000<br>Dl–Dv · 9 h – 18 h</p></div></div>
-          <div class="info-card" style="--tone:var(--mint)"><div class="ico"><svg class="c-accent" aria-hidden="true"><use href="assets/img/sprite.svg#flower"></use></svg></div><div><h3>On som</h3><p>Carrer Lorem, 00<br>00000 Ciutat</p></div></div>
-          <div class="info-card" style="--tone:var(--pink)"><div class="ico"><svg class="c-accent" aria-hidden="true"><use href="assets/img/sprite.svg#seed"></use></svg></div><div><h3>Xarxes</h3><p>@pinyol · Lorem ipsum</p></div></div>
+        <aside class="info" data-stagger=".1">
+          <div class="info-item"><h3>Correu</h3><p>hola@pinyol.cat</p></div>
+          <div class="info-item"><h3>Telèfon</h3><p>+34 000 000 000</p></div>
+          <div class="info-item"><h3>Adreça</h3><p>Carrer Lorem, 00<br>00000 Ciutat</p></div>
+          <div class="info-item"><h3>Horari</h3><p>Dl – Dv · 9 h – 18 h</p></div>
         </aside>
       </div>
     </section>
 
-    <section class="section" style="padding-top:0">
-      <div class="container center">
-        <span class="eyebrow" data-reveal><svg class="" aria-hidden="true"><use href="assets/img/sprite.svg#star"></use></svg> Preguntes freqüents</span>
-        <h2 data-split>Tens <em>dubtes</em>?</h2>
-        <div class="faq" data-stagger=".08" style="text-align:left"><div class="faq-item"><button class="faq-q" aria-expanded="false">Lorem ipsum dolor sit amet?<span class="round-btn"><svg class="" aria-hidden="true"><use href="assets/img/sprite.svg#plus"></use></svg></span></button><div class="faq-a"><div><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Consectetur adipiscing elit?<span class="round-btn"><svg class="" aria-hidden="true"><use href="assets/img/sprite.svg#plus"></use></svg></span></button><div class="faq-a"><div><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Sed do eiusmod tempor incididunt?<span class="round-btn"><svg class="" aria-hidden="true"><use href="assets/img/sprite.svg#plus"></use></svg></span></button><div class="faq-a"><div><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Ut labore et dolore magna aliqua?<span class="round-btn"><svg class="" aria-hidden="true"><use href="assets/img/sprite.svg#plus"></use></svg></span></button><div class="faq-a"><div><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p></div></div></div></div>
+    <section class="section section--tight" style="padding-bottom:0">
+      <div class="container">
+        <div class="section-head"><div><span class="label" data-reveal>Preguntes freqüents</span><h2 data-split>Tens dubtes?</h2></div></div>
+        <div class="faq" data-stagger=".08"><div class="faq-item"><button class="faq-q" aria-expanded="false">Lorem ipsum dolor sit amet?<span class="plus"></span></button><div class="faq-a"><div><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Consectetur adipiscing elit?<span class="plus"></span></button><div class="faq-a"><div><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Sed do eiusmod tempor incididunt?<span class="plus"></span></button><div class="faq-a"><div><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Ut labore et dolore magna aliqua?<span class="plus"></span></button><div class="faq-a"><div><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p></div></div></div></div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-box" data-reveal>
-        <svg class="big-seed" aria-hidden="true"><use href="assets/img/sprite.svg#seed"></use></svg>
-        <div class="footer-grid">
-          <div>
-            <div class="footer-logo">Pinyol</div>
-            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-            <div class="socials">
-              <a href="#" aria-label="Instagram">IG</a><a href="#" aria-label="TikTok">TT</a><a href="#" aria-label="Pinterest">PI</a>
-            </div>
-          </div>
-          <div>
-            <h4>Menú</h4>
-            <ul>
-              <li><a href="index.html">Inici</a></li>
-              <li><a href="sobre-nosaltres.html">Sobre nosaltres</a></li>
-              <li><a href="els-nostres-kits.html">Els nostres kits</a></li>
-              <li><a href="demana-informacio.html">Demana informació</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4>Informació</h4>
-            <ul>
-              <li><a href="#">Lorem ipsum</a></li>
-              <li><a href="#">Dolor sit amet</a></li>
-              <li><a href="#">Consectetur</a></li>
-              <li><a href="#">Política de privacitat</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4>Més idees, més Pinyol</h4>
-            <p>Lorem ipsum dolor sit amet, rep les novetats abans que ningú.</p>
-            <form class="footer-news" data-newsletter>
-              <input type="email" placeholder="El teu correu" aria-label="El teu correu" required>
-              <button type="submit" aria-label="Subscriu-te"><svg class="" aria-hidden="true"><use href="assets/img/sprite.svg#arrow"></use></svg></button>
-            </form>
-            <div class="form-note" style="color:var(--cream)"></div>
-          </div>
+      <div class="footer-grid">
+        <div data-reveal>
+          <p style="color:var(--ink);font-size:1.15rem;max-width:340px">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.</p>
+          <a class="link-arrow" href="demana-informacio.html"><span>hola@pinyol.cat</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
-        <div class="footer-bottom">
-          <span>© <span data-year>2026</span> Pinyol. Tots els drets reservats.</span>
-          <span>Fet amb ✦ i molt d'amor</span>
+        <div data-reveal style="--d:.08s">
+          <h4>Menú</h4>
+          <ul>
+            <li><a href="index.html">Inici</a></li>
+            <li><a href="sobre-nosaltres.html">Sobre nosaltres</a></li>
+            <li><a href="els-nostres-kits.html">Els nostres kits</a></li>
+            <li><a href="demana-informacio.html">Demana informació</a></li>
+          </ul>
         </div>
+        <div data-reveal style="--d:.16s">
+          <h4>Informació</h4>
+          <ul>
+            <li><a href="#">Lorem ipsum</a></li>
+            <li><a href="#">Dolor sit amet</a></li>
+            <li><a href="#">Política de privacitat</a></li>
+          </ul>
+        </div>
+        <div data-reveal style="--d:.24s">
+          <h4>Xarxes</h4>
+          <ul>
+            <li><a href="#">Instagram</a></li>
+            <li><a href="#">TikTok</a></li>
+            <li><a href="#">Pinterest</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-word" data-letters aria-hidden="true">Pinyol</div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Pinyol. Tots els drets reservats.</span>
+        <span>Lorem ipsum dolor sit amet</span>
       </div>
     </div>
   </footer>
