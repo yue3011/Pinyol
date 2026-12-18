@@ -201,18 +201,19 @@
     let x = 0, y = 0, cx = 0, cy = 0;
     addEventListener("mousemove", (e) => { x = e.clientX; y = e.clientY; cur.classList.add("is-active"); });
     document.addEventListener("mouseleave", () => cur.classList.remove("is-active"));
-    document.addEventListener("mouseover", (e) => cur.classList.toggle("is-hover", !!e.target.closest("a, button, .kit-card, label") && !e.target.closest(".landing-nav")));
+    document.addEventListener("mouseover", (e) => cur.classList.toggle("is-hover", !!e.target.closest("a, button, .kit-card, label") && !e.target.closest(".pill-nav")));
     const loop = () => { cx += (x - cx) * 0.18; cy += (y - cy) * 0.18; cur.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(loop); };
     loop();
   }
 
   /* ---- Menú en pastilla: el fons blanc llisca d'un apartat a l'altre ---- */
-  $$(".landing-nav").forEach((nav) => {
+  $$(".pill-nav").forEach((nav) => {
     const pill = document.createElement("span");
     pill.className = "nav-pill";
     pill.setAttribute("aria-hidden", "true");
     nav.prepend(pill);
     const links = $$("a", nav);
+    const home = $("a[aria-current]", nav); // apartat actual: el fons hi torna quan surts
     let locked = null;
     const moveTo = (a) => {
       // Si encara no es veia, apareix directament al seu lloc (sense lliscar des de l'esquerra)
@@ -229,10 +230,12 @@
     });
     nav.addEventListener("mouseleave", () => {
       if (locked) return;
+      if (home) return moveTo(home);
       nav.classList.remove("has-pill");
       links.forEach((l) => l.classList.remove("is-on"));
     });
-    addEventListener("pageshow", () => { locked = null; });
+    addEventListener("pageshow", () => { locked = null; if (home) moveTo(home); });
+    if (home) { moveTo(home); document.fonts?.ready.then(() => moveTo(home)); addEventListener("resize", () => moveTo(locked || home)); }
   });
 
   /* ---- Any actual ---- */
