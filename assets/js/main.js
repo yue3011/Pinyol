@@ -201,10 +201,39 @@
     let x = 0, y = 0, cx = 0, cy = 0;
     addEventListener("mousemove", (e) => { x = e.clientX; y = e.clientY; cur.classList.add("is-active"); });
     document.addEventListener("mouseleave", () => cur.classList.remove("is-active"));
-    document.addEventListener("mouseover", (e) => cur.classList.toggle("is-hover", !!e.target.closest("a, button, .kit-card, label")));
+    document.addEventListener("mouseover", (e) => cur.classList.toggle("is-hover", !!e.target.closest("a, button, .kit-card, label") && !e.target.closest(".landing-nav")));
     const loop = () => { cx += (x - cx) * 0.18; cy += (y - cy) * 0.18; cur.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(loop); };
     loop();
   }
+
+  /* ---- Menú en pastilla: el fons blanc llisca d'un apartat a l'altre ---- */
+  $$(".landing-nav").forEach((nav) => {
+    const pill = document.createElement("span");
+    pill.className = "nav-pill";
+    pill.setAttribute("aria-hidden", "true");
+    nav.prepend(pill);
+    const links = $$("a", nav);
+    let locked = null;
+    const moveTo = (a) => {
+      // Si encara no es veia, apareix directament al seu lloc (sense lliscar des de l'esquerra)
+      if (!nav.classList.contains("has-pill")) { pill.style.transition = "opacity .3s"; requestAnimationFrame(() => requestAnimationFrame(() => (pill.style.transition = ""))); }
+      nav.classList.add("has-pill");
+      pill.style.width = a.offsetWidth + "px";
+      pill.style.transform = `translateX(${a.offsetLeft}px)`;
+      links.forEach((l) => l.classList.toggle("is-on", l === a));
+    };
+    links.forEach((a) => {
+      a.addEventListener("mouseenter", () => { if (!locked) moveTo(a); });
+      a.addEventListener("focus", () => moveTo(a));
+      a.addEventListener("click", () => { locked = a; moveTo(a); });
+    });
+    nav.addEventListener("mouseleave", () => {
+      if (locked) return;
+      nav.classList.remove("has-pill");
+      links.forEach((l) => l.classList.remove("is-on"));
+    });
+    addEventListener("pageshow", () => { locked = null; });
+  });
 
   /* ---- Any actual ---- */
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));

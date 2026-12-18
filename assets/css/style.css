@@ -404,9 +404,14 @@ p { margin: 0 0 1em; color: var(--muted); }
 }
 .landing-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; }
 .landing-top .logo { justify-self: start; }
-.landing-nav { display: flex; gap: 2px; padding: 6px; border-radius: 999px; background: var(--ink); }
-.landing-nav a { padding: 9px 18px; border-radius: 999px; font-size: .9rem; color: rgba(255,255,255,.78); transition: background .4s var(--ease), color .4s var(--ease); }
-.landing-nav a:hover { background: var(--bg); color: var(--ink); }
+.landing-nav { position: relative; display: flex; gap: 2px; padding: 6px; border-radius: 999px; background: var(--ink); }
+.landing-nav a { position: relative; z-index: 1; padding: 9px 18px; border-radius: 999px; font-size: .9rem; color: rgba(255,255,255,.78); transition: color .45s var(--ease); }
+.landing-nav a:hover, .landing-nav a.is-on { color: var(--ink); }
+.landing-nav a:focus-visible { outline: 2px solid var(--bg); outline-offset: 2px; }
+/* Fons blanc que llisca (el mou main.js) */
+.nav-pill { position: absolute; top: 6px; bottom: 6px; left: 0; width: 0; border-radius: 999px; background: var(--bg); opacity: 0; transition: transform .55s var(--ease), width .55s var(--ease), opacity .3s; }
+.landing-nav.has-pill .nav-pill { opacity: 1; }
+.js .landing-nav a:hover:not(.is-on) { color: rgba(255,255,255,.78); }
 .landing-contact { justify-self: end; font-size: .92rem; font-weight: 500; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--ease); padding-bottom: 2px; }
 .landing-contact:hover { background-size: 100% 1px; }
 .landing-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: clamp(40px, 8vh, 90px) 0; }
