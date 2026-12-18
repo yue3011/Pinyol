@@ -3,7 +3,8 @@
 Plantilla bàsica en blanc i negre (HTML, CSS i JavaScript, sense dependències) publicada amb GitHub Pages: https://yue3011.github.io/Pinyol/
 
 ## Pàgines
-- `index.html` · Inici
+- `index.html` · Portada (només el logo)
+- `inici.html` · Inici
 - `sobre-nosaltres.html` · Sobre nosaltres
 - `els-nostres-kits.html` · Els nostres kits
 - `demana-informacio.html` · Demana informació

@@ -392,3 +392,34 @@ p { margin: 0 0 1em; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* =========================================================
+   LANDING (index.html): només el logo
+   ========================================================= */
+.landing-page { background: var(--bg); }
+.landing { min-height: 100vh; min-height: 100svh; padding: clamp(12px, 2vw, 24px); display: flex; }
+.landing-card {
+  flex: 1; display: flex; flex-direction: column; border-radius: calc(var(--radius) * 1.6);
+  background: var(--gray-1); padding: clamp(18px, 3vw, 34px) clamp(20px, 3.4vw, 44px);
+}
+.landing-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; }
+.landing-top .logo { justify-self: start; }
+.landing-nav { display: flex; gap: 2px; padding: 6px; border-radius: 999px; background: var(--ink); }
+.landing-nav a { padding: 9px 18px; border-radius: 999px; font-size: .9rem; color: rgba(255,255,255,.78); transition: background .4s var(--ease), color .4s var(--ease); }
+.landing-nav a:hover { background: var(--bg); color: var(--ink); }
+.landing-contact { justify-self: end; font-size: .92rem; font-weight: 500; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--ease); padding-bottom: 2px; }
+.landing-contact:hover { background-size: 100% 1px; }
+.landing-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: clamp(40px, 8vh, 90px) 0; }
+.landing-logo {
+  font-family: var(--font-display); font-weight: 700; letter-spacing: -.05em; line-height: .8;
+  font-size: clamp(5rem, 21vw, 19rem); margin: 0 0 clamp(16px, 2.4vw, 28px); display: flex; overflow: hidden; padding: .1em .04em .24em;
+}
+.landing-logo span { display: inline-block; }
+.js .landing-logo span { transform: translateY(105%); transition: transform 1.3s var(--ease); transition-delay: calc(var(--i) * 70ms + .15s); }
+.js .landing-logo.is-visible span { transform: none; }
+.landing-tag { font-size: 1.1rem; margin-bottom: 28px; }
+
+@media (max-width: 760px) {
+  .landing-top { grid-template-columns: 1fr auto; }
+  .landing-nav { display: none; }
+}
