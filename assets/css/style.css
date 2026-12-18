@@ -399,9 +399,11 @@ p { margin: 0 0 1em; color: var(--muted); }
 .landing-page { background: var(--bg); }
 .landing { min-height: 100vh; min-height: 100svh; padding: clamp(12px, 2vw, 24px); display: flex; }
 .landing-card {
+  position: relative; overflow: hidden; isolation: isolate;
   flex: 1; display: flex; flex-direction: column; border-radius: calc(var(--radius) * 1.6);
   background: var(--gray-1); padding: clamp(18px, 3vw, 34px) clamp(20px, 3.4vw, 44px);
 }
+.landing-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .landing-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; }
 .landing-top .logo { justify-self: start; }
 .pill-nav { position: relative; display: flex; gap: 2px; padding: 6px; border-radius: 999px; background: var(--ink); }
