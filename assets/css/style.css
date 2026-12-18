@@ -444,3 +444,4 @@ html:not(.js) .pill-nav a[aria-current] { background: var(--bg); color: var(--in
 .js .landing-mask path { opacity: 0; scale: .6; transition: opacity 1s var(--ease), scale 1.4s var(--ease); transition-delay: calc(var(--i) * 120ms + .3s); }
 .js .landing.is-ready .landing-mask path { opacity: 1; scale: 1; }
 @media (prefers-reduced-motion: reduce) { .landing-photo, .landing-mask path { animation: none; } }
+.landing-ink { fill: var(--ink); }
