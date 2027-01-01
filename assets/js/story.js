@@ -87,6 +87,8 @@
   const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
   const mix = (a, b, u) => a + (b - a) * u;
 
+  const header = document.querySelector(".site-header");
+
   /* ---- Textos ---- */
   const layers = [...story.querySelectorAll(".scene")].map((el) => ({
     el, box: null, from: +el.dataset.in, to: +el.dataset.out, inner: el.querySelector(".scene-in"),
@@ -295,6 +297,7 @@
     if (steps) {
       const now = PHASES.reduce((n, h, i) => (p >= h[0] ? i : n), 0), lum = bg[0] * .3 + bg[1] * .6 + bg[2] * .1;
       steps.classList.toggle("is-light", lum < .62 || (p > 2.15 && p < 5.3 && courtR > W / 2 - 24));
+      header.classList.toggle("is-light", lum < .62 || (p > 2.1 && p < 5.35 && courtR > H / 2 - 40));
       if (now !== phase) { phase = now; stepLinks.forEach((a, i) => (i === now ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current"))); }
     }
     story.style.backgroundColor = `rgb(${bg.map((c) => Math.round(c * 255))})`;
@@ -309,7 +312,6 @@
   /* ---- Scroll suau ----
      1. Els cops de la roda del ratolí es converteixen en un lliscament continu (a tota la pàgina).
      2. El recorregut segueix el scroll com una molla sense rebot: arrenca i s'atura a poc a poc. */
-  const header = document.querySelector(".site-header");
   const target = () => scrollY / (H * UNIT);
   let glide = null, jump = null; // glide: on ha d'arribar la roda; jump: viatge d'un botó
   const maxY = () => root.scrollHeight - innerHeight;
@@ -343,6 +345,35 @@
 
   const menu = () => header && header.classList.toggle("is-on", scrollY > H * .6);
   addEventListener("scroll", menu, { passive: true }); menu();
+  /* ---- Menú: de rodona a barra en acostar el ratolí a la part de dalt ---- */
+  const nav = header.querySelector(".nav"), wideNav = matchMedia("(min-width: 861px)");
+  let anims = [], closing = 0;
+  const setMenu = (open) => {
+    clearTimeout(closing); closing = 0;
+    if (header.classList.contains("is-open") === open || !wideNav.matches) return;
+    header.classList.toggle("is-open", open);
+    anims.forEach((a) => { a.playbackRate = open ? 1 : -1.25; a.play(); });
+  };
+  const buildMenu = () => {
+    anims.forEach((a) => a.cancel()); anims = []; header.classList.remove("is-open");
+    if (!wideNav.matches) return;
+    const o = { duration: 900, fill: "both" }, soft = "cubic-bezier(.3, 0, .2, 1)";
+    anims = [nav.animate([
+      { clipPath: "inset(26px calc(50% - 5px) round 31px)", opacity: 0, easing: soft },
+      { opacity: 1, offset: .08 },
+      { clipPath: "inset(0px calc(50% - 31px) round 31px)", offset: .34, easing: soft }, // rodona
+      { clipPath: "inset(0px calc(0% + 0px) round 31px)", opacity: 1 }, // barra
+    ], o), ...[...nav.children].map((c) => c.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], o))];
+    anims.forEach((a) => { a.pause(); a.currentTime = 0; });
+  };
+  buildMenu(); wideNav.addEventListener("change", buildMenu);
+  const later = (ms) => { if (!closing && !nav.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null)) closing = setTimeout(() => setMenu(false), ms); };
+  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; if (e.clientY < 84) setMenu(true); else if (e.clientY > 120) later(250); });
+  addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") setMenu(e.clientY < 90); }); // tauletes
+  document.addEventListener("mouseleave", () => later(500));
+  nav.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) setMenu(true); });
+  nav.addEventListener("focusout", () => later(250));
+
   story.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goTo(+a.dataset.go); }));
   // Amb el teclat, el focus porta a l'escena de l'enllaç
   layers.forEach((L) => L.el.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible") && !L.el.classList.contains("is-live")) goTo(L === LAND ? 0 : L.from + .45); }));
