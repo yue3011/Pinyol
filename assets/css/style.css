@@ -480,13 +480,81 @@ html:not(.js) .pill-nav a[aria-current] { background: #fff; }
 .section-head h2, .section-head p, .question h2, .page-card .lead, .big-quote blockquote { text-wrap: balance; }
 
 /* =========================================================
-   PORTADA (index.html): pantalla completa amb fons líquid (landing.js)
+   INICI (index.html): recorregut amb scroll (story.js)
+   Sense JS, sense WebGL o amb moviment reduït, les escenes es llegeixen una sota l'altra.
    ========================================================= */
-.landing-page { background: var(--beige); overflow: hidden; }
-.landing { position: relative; height: 100vh; height: 100dvh; min-height: 300px; display: grid; place-items: center; overflow: hidden; }
-.landing-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.landing-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 4vh, 44px); }
+.story-page { background: var(--beige); }
+.story-page .cursor { display: none; }
+.stage-canvas { display: none; }
+.scene { display: grid; place-items: center; min-height: 70vh; padding: 60px 24px; text-align: center; }
+.scene p { color: inherit; }
+.scene .ln { display: block; }
+.scene a.ln { display: inline-flex; }
+.scene--land { min-height: 100vh; min-height: 100svh; }
+.scene--land .scene-in { display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 4vh, 44px); }
 .landing-logo { margin: 0; width: min(52vw, 100vh); color: var(--taupe); }
 @media (orientation: portrait) { .landing-logo { width: 70vw; } }
 .landing-logo .logo-svg { width: 100%; height: auto; }
-.landing-page .cursor { display: none; }
+.mega { font-family: var(--font-display); font-weight: 500; font-size: min(9.2vw, 15vh); line-height: 1.02; letter-spacing: -.045em; margin: 0; color: var(--wine); }
+.mega .ln { white-space: nowrap; }
+.scene .src { font-size: .82rem; margin-top: 22px; opacity: .8; }
+.scene .src a { text-decoration: underline; text-underline-offset: 3px; }
+.scene--court { background: var(--wine); color: var(--beige); }
+.scene--court .scene-in { width: min(900px, 84vw); }
+.scene--court p:not(.num) { max-width: 34em; margin-inline: auto; }
+.scene--court p { margin-bottom: 0; }
+.scene--court h3 { font-size: clamp(1.35rem, 2.6vw, 2.1rem); margin-bottom: 14px; }
+.num { font-family: var(--font-display); font-weight: 500; font-size: min(14.5vw, 27vh); line-height: 1; letter-spacing: -.06em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scene--ring .scene-in { width: min(560px, 42vw); }
+.scene--ring h2 { font-size: clamp(1.65rem, 3.3vw, 2.9rem); color: var(--wine); }
+.scene--ring p { max-width: 27em; margin-inline: auto; }
+.scene--ring .step-n { font-weight: 300; font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1; color: var(--rose); margin-bottom: 18px; }
+.scene--kit { background: var(--tone); color: var(--tone-text); }
+.scene--kit .scene-in { text-align: left; width: min(520px, 100%); }
+.scene--kit h2 { font-size: clamp(2.3rem, 5.6vw, 5rem); letter-spacing: -.045em; line-height: 1.02; }
+.scene--kit p { font-size: clamp(1rem, 1.35vw, 1.2rem); max-width: 25em; }
+.scene--kit .kit-n { margin-bottom: 14px; }
+.scene--kit ul { list-style: none; margin: 0 0 24px; padding: 0; font-weight: 500; }
+.scene--kit li { padding: 9px 0; border-top: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 30%, transparent); }
+.scene-img { width: 180px; margin-bottom: 30px; }
+.scene--list { color: var(--wine); }
+.scene--list h2 { font-size: clamp(1rem, 1.5vw, 1.3rem); letter-spacing: -.01em; font-weight: 300; margin-bottom: 2.4vh; }
+.mega-list { list-style: none; margin: 0; padding: 0; text-align: left; font-weight: 500; font-size: min(7.3vw, 8.8vh); line-height: 1.16; letter-spacing: -.045em; white-space: nowrap; }
+.mega-list li { padding-left: calc(var(--ind) * .55em); }
+.mega-list i { display: none; width: 1.75em; height: .74em; margin-right: .22em; vertical-align: -.04em; }
+.scene--end { background: var(--wine); }
+.scene--end .mega { color: var(--beige); }
+.scene--end .btn { margin-top: 4.5vh; }
+.info-section { position: relative; z-index: 2; background: var(--wine); padding: clamp(50px, 9vh, 110px) 0 clamp(60px, 9vw, 120px); scroll-margin-top: 0; }
+.info-head { text-align: center; margin-bottom: 40px; }
+.info-head h2, .info-head p { color: var(--beige); }
+.story-page .site-footer { position: relative; z-index: 2; margin-top: 0; border-top: 1px solid rgba(230, 212, 190, .25); }
+
+/* Mode recorregut */
+.is-story .story { position: relative; overflow: clip; height: calc(var(--n) * 100vh); height: calc(var(--n) * 100svh); }
+.is-story .stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.is-story .stage-canvas { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; }
+.is-story .scene { position: absolute; inset: 0; min-height: 0; padding: 0 20px; background: none; pointer-events: none; }
+.is-story .scene.is-live { pointer-events: auto; }
+.is-story .scene .ln { will-change: transform, opacity; }
+.is-story .scene-img { display: none; }
+.is-story .mega-list i { display: inline-block; }
+.is-story .story-page .site-header { position: fixed; left: 0; right: 0; }
+.is-story .story-page .site-header:not(.is-on) { transform: translateY(-100%); visibility: hidden; }
+@media (min-aspect-ratio: 1/1) { .is-story .scene--kit { place-items: center start; padding-left: max(24px, calc((100vw - var(--container)) / 2)); } .is-story .scene--kit .scene-in { width: min(500px, 42vw); } }
+@media (max-aspect-ratio: 1/1) {
+  .mega { font-size: min(9.6vw, 12vh); }
+  .num { font-size: min(19vw, 20vh); }
+  .scene--ring .scene-in { width: min(66vw, 460px); }
+  .is-story .scene--kit { place-items: end center; padding-bottom: 7vh; }
+  .scene--kit li { padding: 7px 0; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  .scene p:not(.num):not(.step-n) { font-size: .88rem; line-height: 1.45; margin-bottom: .5em; }
+  .scene--kit ul.ln { display: none; }
+  .scene--kit h2 { font-size: 2.2rem; }
+  .scene .src { margin-top: 6px; }
+  .scene--ring .step-n { margin-bottom: 6px; }
+}
+/* Lleugerament translúcida: amb fons opac, alguns navegadors retallen malament el canvas de sota */
+@media (max-width: 860px) { .is-story .story-page .site-header { background: rgba(248, 247, 244, .97); } }
