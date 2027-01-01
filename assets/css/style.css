@@ -363,9 +363,9 @@ a.chip-soft:hover { background: var(--wine); color: #fff; }
 .js [data-reveal] { opacity: 0; transform: translateY(40px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); transition-delay: var(--d, 0s); }
 .js [data-reveal].is-visible { opacity: 1; transform: none; }
 
-.split-words .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .1em; margin-bottom: -.1em; }
-.split-words .w > span { display: inline-block; transform: translateY(110%); transition: transform 1.1s var(--ease); transition-delay: calc(var(--i) * 60ms + .05s); }
-.split-words.is-visible .w > span { transform: none; }
+.split-words .w { display: inline-block; vertical-align: bottom; padding-bottom: .1em; margin-bottom: -.1em; }
+.split-words .w > span { display: inline-block; opacity: 0; transform: translateY(40%); transition: transform 1.1s var(--ease), opacity .7s; transition-delay: calc(var(--i) * 60ms + .05s); }
+.split-words.is-visible .w > span { opacity: 1; transform: none; } /* senceres, mai tallades */
 
 /* Transició entre pàgines */
 .curtain { position: fixed; inset: 0; z-index: 999; background: var(--ink); pointer-events: none; transform: translateY(0); transition: transform .8s var(--ease); }
@@ -606,3 +606,46 @@ html:not(.js) .pill-nav a[aria-current] { background: #fff; }
   .is-story .story-page:not(.menu-open) .site-header:not(.is-on) .menu-toggle { opacity: 0; transform: scale(.4); pointer-events: none; }
   .is-story .story-page.menu-open .site-header { pointer-events: auto; }
 }
+
+/* Idioma: rodona sempre visible a l'esquerra que s'estira amb els tres idiomes */
+.lang { position: fixed; left: 20px; bottom: 20px; z-index: 95; width: 46px; height: 46px; overflow: hidden; border-radius: 23px; background: #fff; color: var(--ink); filter: drop-shadow(0 3px 14px rgba(100, 26, 43, .13)); transition: width .7s var(--ease); }
+.lang.is-open { width: 142px; }
+.lang button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: 500 .84rem/1 var(--font-body, inherit); cursor: pointer; }
+.lang-now { position: absolute; left: 0; top: 0; transition: opacity .2s .4s; }
+.lang.is-open .lang-now { opacity: 0; pointer-events: none; transition-delay: 0s; }
+.lang-list { position: absolute; left: 0; top: 0; display: flex; gap: 2px; width: 142px; visibility: hidden; opacity: 0; transition: opacity .25s, visibility 0s .25s; }
+.lang.is-open .lang-list { visibility: visible; opacity: 1; transition: opacity .35s .25s, visibility 0s; }
+.lang-list button[aria-pressed="true"]::before { content: ""; position: absolute; z-index: -1; width: 34px; height: 34px; border-radius: 50%; background: var(--beige); }
+.lang-list button { position: relative; z-index: 0; }
+.lang-list button:hover { color: var(--rose); }
+.lang button:focus-visible { outline: 2px solid var(--wine); outline-offset: -5px; }
+.is-story .lang { top: 22px; bottom: auto; }
+.menu-open .lang { visibility: hidden; }
+
+/* Perfil: només a la portada */
+.profile { display: none; }
+.is-story .profile { display: block; position: fixed; right: 20px; top: 22px; z-index: 96; transition: opacity .45s, transform .6s var(--ease), visibility 0s; }
+.is-story .profile.is-away { opacity: 0; visibility: hidden; transform: translateY(-16px); transition: opacity .3s, transform .5s var(--ease), visibility 0s .9s; }
+.profile-btn { display: flex; align-items: center; justify-content: flex-end; height: 46px; padding: 0 12px; border: 0; border-radius: 23px; background: #fff; color: var(--wine); font: 500 .9rem/1 var(--font-body, inherit); cursor: pointer; filter: drop-shadow(0 3px 14px rgba(100, 26, 43, .13)); }
+.profile-btn svg { flex: none; width: 22px; height: 22px; }
+.profile-btn span { overflow: hidden; max-width: 130px; padding: 4px 9px 4px 8px; white-space: nowrap; transition: max-width .55s var(--ease), padding .55s var(--ease), opacity .3s; }
+.profile.is-open .profile-btn span, .menu-bar .profile-btn span { max-width: 0; padding-inline: 0; opacity: 0; }
+.profile-btn:focus-visible, .profile-x:focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
+.profile-panel { position: absolute; right: 0; top: 0; width: min(410px, 100vw - 40px); max-height: calc(100vh - 44px); max-height: calc(100svh - 44px); overflow: auto; background: #fff; color: var(--wine); opacity: 0; clip-path: inset(0 0 100% 100%); }
+.profile-in { padding: 34px 34px 28px; }
+.profile-in h2 { margin: 0 40px 6px 0; font-size: 1.75rem; letter-spacing: -.03em; }
+.profile-in p { margin: 0; font-size: .95rem; }
+.profile-in .field { margin-top: 8px; }
+.profile-in .btn { width: 100%; justify-content: center; margin-top: 24px; }
+.profile-in .profile-note { margin-top: 14px; font-size: .82rem; text-align: center; }
+.profile-in .profile-new { margin-top: 12px; font-size: .88rem; text-align: center; }
+.profile-new a { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.profile-x { position: absolute; right: 12px; top: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--beige); color: var(--wine); cursor: pointer; }
+.profile-x svg { width: 22px; height: 22px; }
+@media (min-width: 861px) { .is-story .site-header .container { width: min(100% - 176px, var(--container)); } }
+@media (max-width: 860px) { .is-story .lang { left: 16px; top: 18px; } .is-story .profile { right: 16px; top: 18px; } .profile-in { padding: 28px 24px 22px; } .profile-panel { width: calc(100vw - 32px); } }
+
+/* Agafar les formes de la portada */
+.stage.can-grab { cursor: grab; }
+.is-grabbing, .is-grabbing * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+.is-story .landing-logo { user-select: none; -webkit-user-select: none; }
