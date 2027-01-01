@@ -281,7 +281,7 @@
   // Cada escena: interval en què es manté, posicions, fons, colors propis i f: a quina distància s'uneixen
   // dues formes (3.1 = com els cercles de la marca; 2 = només quan es toquen)
   const SCENES = [
-    { a: -1, b: .4, pose: pile.pose, col: { 7: "--bg" }, f: 2.45 },
+    { a: -1, b: .4, pose: pile.pose, col: { 7: "--bg" }, f: 2.14, soft: .28 },
     { a: .9, b: 1.7, pose: around(PATI, true, 1.5), orbit: 2, bg: "--bg" },
     { a: 2.35, b: 5, pose: court, bg: "--bg", f: 2.7, soft: .25 },
     { a: 5.6, b: 6.3, pose: free(QUOTE), orbit: 1, col: { 7: "--bg" } },
@@ -478,6 +478,21 @@
   nav.addEventListener("focusout", () => later(250));
 
   story.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goTo(+a.dataset.go); }));
+  // Enllaços a una part del recorregut (peu de pàgina, o index.html#motor des d'una altra pàgina)
+  const PLACES = { "#inici": 0, "#pati": 1.25, "#pinyol": 7.2, "#kits": 11.05, "#motor": 11.05, "#entorn": 12.35, "#creativitat": 13.65 };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]'), p = a && PLACES[a.getAttribute("href")];
+    if (p === undefined || a === null || e.defaultPrevented) return;
+    e.preventDefault(); history.replaceState(null, "", p ? a.getAttribute("href") : location.pathname + location.search); goTo(p);
+  });
+  const arrive = () => { // el navegador no sap on són les escenes: s'hi va directament
+    const p = PLACES[location.hash]; glide = jump = null;
+    if (p !== undefined) setY(p * H * UNIT); else if (location.hash === "#info") document.getElementById("info").scrollIntoView({ behavior: "instant" }); else return;
+    pos = target(); speed = 0;
+  };
+  const visit = performance.getEntriesByType("navigation")[0]?.type;
+  if (location.hash && visit !== "back_forward" && visit !== "reload") { arrive(); addEventListener("load", () => requestAnimationFrame(arrive)); }
+  addEventListener("hashchange", arrive);
   // Amb el teclat, el focus porta a l'escena de l'enllaç
   layers.forEach((L) => L.el.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible") && !L.el.classList.contains("is-live")) goTo(L === LAND ? 0 : L.from + .45); }));
   if (matchMedia("(hover: hover)").matches) {
