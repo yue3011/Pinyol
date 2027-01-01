@@ -11,7 +11,9 @@ Web amb la identitat visual de Pinyol (HTML, CSS i JavaScript, sense dependènci
 
 ## On canviar coses
 - **Colors i fonts:** a dalt de tot de `assets/css/style.css` (variables `:root`).
-- **Logo:** `assets/img/logo-pinyol.svg` (redibuixat a partir d'una captura; a les pàgines va en línia per poder-lo animar).
+- **Logo:** `assets/img/logo-pinyol.svg` (vector original del PDF «Sistema gràfic», gener 2027; a les pàgines va en línia per poder-lo animar).
+- **Tipografia:** Poppins Medium (títols) i Poppins Light (text).
+- **Combinacions de formes:** `assets/img/formes/`, vectors originals del mateix PDF.
 - **Formes:** classes `tone-*` (parelles de color) i `.forma` a `style.css`.
 - **Animacions i interaccions:** `assets/js/main.js`.
 - **Imatges:** les caixes de color amb una forma (`<div class="ph" ...>`) marquen on aniran les fotos. Per posar-ne una, afegeix dins la caixa `<img src="assets/img/foto.jpg" alt="..." style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`.
