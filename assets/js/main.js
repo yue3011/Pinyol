@@ -237,10 +237,6 @@
     if (home) { moveTo(home); document.fonts?.ready.then(() => moveTo(home)); addEventListener("resize", () => moveTo(locked || home)); }
   });
 
-  /* ---- Portada: fa aparèixer les formes en carregar ---- */
-  const landing = $(".landing");
-  if (landing) requestAnimationFrame(() => requestAnimationFrame(() => landing.classList.add("is-ready")));
-
   /* ---- Any actual ---- */
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 })();
