@@ -84,7 +84,7 @@
   gl.uniform3fv(U.dot, rgb("--sand"));
 
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-  const ease = (x) => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10); };
+  const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
   const mix = (a, b, u) => a + (b - a) * u;
 
   /* ---- Textos ---- */
@@ -98,13 +98,13 @@
   const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".");
 
   /* ---- Mides ---- */
-  const UNIT = .8, END_AT = 17.3; // pantalles de scroll per unitat de temps i final del recorregut
+  const UNIT = 1.05, END_AT = 17.3; // pantalles de scroll per unitat de temps i final del recorregut
   story.style.setProperty("--n", (END_AT * UNIT + 1).toFixed(2));
   root.classList.add("is-story");
   let W, H, HC, dpr, R, key, courtR, quality = 1;
   const resize = () => {
     W = canvas.clientWidth; HC = canvas.clientHeight; H = canvas.parentElement.clientHeight;
-    dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4e6 / (W * HC))) * quality;
+    dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (W * HC))) * quality;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(HC * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     key = H > W ? "tall" : "wide";
@@ -134,7 +134,11 @@
     return { x, y, a, s };
   };
   const away = (i) => { const g = i / N * 6.283 + .5, d = Math.hypot(W, H) / 2 + R * 6; return { x: W / 2 + Math.cos(g) * d, y: H / 2 + Math.sin(g) * d, a: g, s: 1 }; };
-  const land = (i, t) => (i === BALL ? { x: W / 2, y: H + R * 5, a: 0, s: 1 } : around(LAND)(i, t));
+  const free = (l) => (i, t) => {
+    if (i !== BALL) return around(l)(i, t);
+    const [x, y] = key === "wide" ? [.13, .87] : [.1, .645]; // un cercle blanc, sol
+    return { x: x * W + Math.sin(t * .19) * R * .8, y: y * H + Math.sin(t * .24 + 1) * R * .5, a: 0, s: 1 };
+  };
   // La pilota ocupa el 70 % i la resta es reparteix els racons
   const court = (i, t) => {
     if (i === BALL) return { x: W / 2, y: H / 2, a: 0, s: courtR / R };
@@ -164,16 +168,16 @@
 
   // Cada escena: interval en què es manté, posicions, fons, colors propis i quant es fonen les formes (k)
   const SCENES = [
-    { a: -1, b: .4, pose: land },
-    { a: .9, b: 1.7, pose: around(PATI, true, 1.5) },
-    { a: 2.35, b: 5, pose: court, k: .45 },
-    { a: 5.6, b: 6.3, pose: around(QUOTE, false) },
-    { a: 6.9, b: 10.1, pose: ring, k: 1.4 },
-    { a: 10.65, b: 11.45, pose: kit(1, 5, [0, -.75, 1.57, .5], 11), bg: "--olive", col: { 1: "--clay", 4: "--taupe" }, k: 2.6 },
-    { a: 11.95, b: 12.75, pose: kit(2, 7, [1.75, -1.35, 0, .62], 12.3), bg: "--clay", col: { 2: "--olive", 7: "--beige", 0: "--wine" }, k: 2.6 },
+    { a: -1, b: .4, pose: free(LAND), col: { 7: "--bg" } },
+    { a: .9, b: 1.7, pose: around(PATI, true, 1.5), orbit: 2, bg: "--bg" },
+    { a: 2.35, b: 5, pose: court, bg: "--bg", k: .45 },
+    { a: 5.6, b: 6.3, pose: free(QUOTE), orbit: 1, col: { 7: "--bg" } },
+    { a: 6.9, b: 10.1, pose: ring, orbit: 1, bg: "--bg", k: 1.4 },
+    { a: 10.65, b: 11.45, pose: kit(1, 5, [0, -.75, 1.57, .5], 11), bg: "--olive", col: { 1: "--clay", 4: "--taupe", 5: "--bg" }, k: 2.6 },
+    { a: 11.95, b: 12.75, pose: kit(2, 7, [1.75, -1.35, 0, .62], 12.3), bg: "--clay", col: { 2: "--olive", 7: "--bg", 0: "--wine" }, k: 2.6 },
     { a: 13.25, b: 14.05, pose: kit(3, 4, [1.5, -2.5, -1.1, .5], 13.6), bg: "--sand", col: { 5: "--wine" }, k: 2.6 },
-    { a: 14.65, b: 15.85, pose: list, k: .12 },
-    { a: 16.45, b: 99, pose: around(END, true, 1.2), bg: "--wine", col: { 6: "--beige", 7: "--beige" } },
+    { a: 14.65, b: 15.85, pose: list, bg: "--bg", k: .12 },
+    { a: 16.45, b: 99, pose: around(END, true, 1.2), bg: "--wine", col: { 6: "--bg", 7: "--beige" } },
   ];
   SCENES.forEach((s) => { s.bg = rgb(s.bg || "--beige"); s.colors = FORMS.map((f, i) => rgb((s.col && s.col[i]) || f.color)); s.k = s.k || 2.2; });
 
@@ -185,11 +189,11 @@
     if (!near && L.off) return;
     L.off = !near;
     L.el.classList.toggle("is-live", p > L.from && p < L.to);
-    if (!L.lines.length || L === LAND) { const o = ease((p - .05) / .45); L.inner.style.opacity = 1 - o; L.inner.style.transform = `translate3d(0,${-o * H * .22}px,0) scale(${1 + o * .12})`; return; }
+    if (!L.lines.length || L === LAND) { const o = ease((p - .05) / .45); L.inner.style.opacity = 1 - o; L.inner.style.transform = `translate3d(0,${-o * H * .12}px,0) scale(${1 + o * .12})`; return; }
     L.lines.forEach((n, j) => {
-      const d = Math.min(j, 7) * .045, i = ease((p - L.from + .08 - d) / .38), o = ease((p - L.to - .02 + .1 - d * .5) / .3);
+      const d = Math.min(j, 7) * .045, i = ease((p - L.from + .1 - d) / .42), o = ease((p - L.to + .1 - d * .5) / .32);
       n.l.style.opacity = i * (1 - o);
-      n.l.style.transform = `translate3d(${n.x * (1 - i - o) * W * .07}px,${((1 - i) * .09 - o * .11) * H}px,0)`;
+      n.l.style.transform = `translate3d(${n.x * (1 - i - o) * W * .035}px,${((1 - i) * .05 - o * .05) * H}px,0)`;
       if (n.n) n.n.textContent = fmt(+n.n.dataset.n * ease((p - L.from + .1) / .42));
     });
   });
@@ -202,7 +206,15 @@
       if (A !== B) {
         const o = A.pose(i, t, p), e = ease(u * 1.3 - .3 * ((i * 3) % N) / N);
         const turn = ((q.a - o.a + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI;
-        q = { x: mix(o.x, q.x, e), y: mix(o.y, q.y, e), a: o.a + turn * e, s: Math.exp(mix(Math.log(o.s), Math.log(q.s), e)) };
+        let x = mix(o.x, q.x, e), y = mix(o.y, q.y, e);
+        if (B.orbit) { // volta el centre en lloc de travessar-lo (2: totes giren en el mateix sentit)
+          const pol = (z) => { const h = (z.x / W - .5), g = (z.y / H - .5); return [Math.hypot(h, g), Math.atan2(g, h)]; };
+          const [r0, g0] = pol(o), [r1, g1] = pol(q);
+          let w = ((g1 - g0) % 6.2832 + 6.2832) % 6.2832; if (w > (B.orbit === 2 ? 5.5 : 3.1416)) w -= 6.2832;
+          const near = clamp(Math.min(r0, r1) / .12), g = g0 + w * e, d = mix(r0, r1, e); // a prop del centre no hi ha volta
+          x = mix(x, (.5 + Math.cos(g) * d) * W, near); y = mix(y, (.5 + Math.sin(g) * d) * H, near);
+        }
+        q = { x, y, a: o.a + turn * e, s: Math.exp(mix(Math.log(o.s), Math.log(q.s), e)) };
       }
       T.set([q.x * dpr, q.y * dpr, Math.cos(q.a) / q.s, Math.sin(q.a) / q.s], i * 4);
       for (let h = 0; h < 3; h++) C[i * 3 + h] = mix(A.colors[i][h], B.colors[i][h], v);
@@ -216,11 +228,33 @@
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
-  /* ---- Scroll suau: el recorregut persegueix el scroll real sense segrestar-lo ---- */
+  /* ---- Scroll suau ----
+     1. Els cops de la roda del ratolí es converteixen en un lliscament continu (a tota la pàgina).
+     2. El recorregut segueix el scroll com una molla sense rebot: arrenca i s'atura a poc a poc. */
   const header = document.querySelector(".site-header");
   const target = () => scrollY / (H * UNIT);
-  const goTo = (p) => scrollTo({ top: p * H * UNIT, behavior: "smooth" });
-  let pos = 0, time = 0, last = 0, frames = 0, slow = 0;
+  let glide = null, jump = null; // glide: on ha d'arribar la roda; jump: viatge d'un botó
+  const maxY = () => root.scrollHeight - innerHeight;
+  const setY = (y) => scrollTo({ top: y, behavior: "instant" });
+  const goTo = (p) => { glide = null; jump = { from: scrollY, to: p * H * UNIT, u: 0 }; };
+  addEventListener("wheel", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.body.classList.contains("menu-open")) return;
+    const box = e.target.closest("textarea, select"); if (box && box.scrollHeight > box.clientHeight + 1) return;
+    e.preventDefault(); jump = null;
+    const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
+    if (!glide) glide = { y: scrollY, to: scrollY };
+    glide.to = clamp(glide.to + d, 0, maxY());
+  }, { passive: false });
+  const stop = () => (glide = jump = null); // barra de desplaçament, teclat, tacte o un enllaç: mana el navegador
+  addEventListener("pointerdown", stop); addEventListener("keydown", stop); addEventListener("touchstart", stop, { passive: true });
+  const slide = (dt) => {
+    if (jump) { jump.u += dt / 1.8; setY(mix(jump.from, jump.to, ease(jump.u))); if (jump.u >= 1) jump = null; }
+    else if (glide) {
+      glide.y += (glide.to - glide.y) * (1 - Math.exp(-7 * dt));
+      if (Math.abs(glide.to - glide.y) < .4) { setY(glide.to); glide = null; } else setY(glide.y);
+    }
+  };
+  let pos = 0, speed = 0, time = 0, last = 0, frames = 0, slow = 0;
   const frozen = new URLSearchParams(location.search).get("t"); // ?t=12 congela el moviment propi (per a captures)
   const refresh = () => { resize(); draw(pos, frozen !== null ? +frozen : time, 0); };
   resize(); pos = target(); refresh();
@@ -241,8 +275,11 @@
     requestAnimationFrame(loop);
     const dt = Math.min((ms - last) / 1000, .05); last = ms;
     if (frozen !== null) { pos = target(); draw(pos, +frozen, 0); return; }
-    if (scrollY > story.offsetHeight) return; // ja no es veu
-    time += dt; pos += (target() - pos) * (1 - Math.exp(-5.5 * dt));
+    slide(dt);
+    if (scrollY > story.offsetHeight) { pos = target(); speed = 0; return; } // ja no es veu
+    time += dt;
+    const w = 8, x = pos - target(), q = (speed + w * x) * dt, f = Math.exp(-w * dt); // molla amb esmorteïment crític
+    speed = (speed - w * q) * f; pos = target() + (x + q) * f;
     // Si l'equip va just, baixa la resolució del dibuix
     slow += dt; if (++frames === 45) { if (slow / 45 > .022 && quality > .5) { quality *= .8; resize(); } frames = slow = 0; }
     draw(pos, time, dt);
