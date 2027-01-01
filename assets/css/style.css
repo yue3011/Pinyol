@@ -572,9 +572,9 @@ html:not(.js) .pill-nav a[aria-current] { background: #fff; }
 .is-story .steps-nav { display: grid; position: absolute; z-index: 5; right: clamp(6px, 1.5vw, 24px); top: 50%; transform: translateY(-50%); color: var(--wine); transition: color .5s; }
 .steps-nav.is-light { color: var(--beige); }
 .steps-nav a { position: relative; display: grid; place-items: center; width: 22px; height: 24px; }
-.steps-nav a::before { content: ""; width: 6px; height: 6px; border-radius: 6px; background: currentColor; opacity: .35; transition: height .5s var(--ease), opacity .5s; }
-.steps-nav a[aria-current]::before { height: 20px; opacity: 1; }
-.steps-nav a:hover::before, .steps-nav a:focus-visible::before { opacity: 1; }
+.steps-nav a::before { content: ""; width: 6px; height: 6px; border-radius: 6px; background: color-mix(in srgb, currentColor 40%, var(--halo)); box-shadow: 0 0 0 2px var(--halo); transition: height .5s var(--ease), background-color .5s; }
+.steps-nav a[aria-current]::before { height: 20px; background: currentColor; }
+.steps-nav a:hover::before, .steps-nav a:focus-visible::before { background: currentColor; }
 .steps-nav span { position: absolute; right: 100%; margin-right: 4px; white-space: nowrap; font-size: .78rem; opacity: 0; transform: translateX(6px); transition: opacity .3s, transform .3s; pointer-events: none; }
 .steps-nav a:hover span, .steps-nav a:focus-visible span { opacity: 1; transform: none; }
 @media (hover: none) { .steps-nav span { display: none; } .steps-nav a { width: 16px; height: 20px; } .steps-nav a::before { width: 5px; height: 5px; } .steps-nav a[aria-current]::before { height: 15px; } }

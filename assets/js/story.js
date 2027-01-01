@@ -223,8 +223,8 @@
     const s = Math.min((wide ? W * .36 : W * .68) / (f.w * R), (wide ? H * .56 : H * .25) / (f.h * R));
     const x = W * (wide ? .735 : .5), y = H * (wide ? .5 : .27), a = Math.sin(t * .25) * .08 + (p - at) * .18;
     if (i === main) return { x, y, a, s };
-    const far = mix(2.1, 1, u) + Math.sin(t * .45) * .06, c = Math.cos(a), n = Math.sin(a), ox = off[0] * far * s * R, oy = off[1] * far * s * R;
-    return { x: x + ox * c - oy * n, y: y + ox * n + oy * c, a: off[2] + Math.sin(t * .3) * .25 + (1 - u) * 1.5, s: s * off[3] };
+    const far = mix(2.1, 1, u), c = Math.cos(a), n = Math.sin(a), ox = off[0] * far * s * R, oy = (off[1] - (1 - u) * 1.2) * far * s * R;
+    return { x: x + ox * c - oy * n, y: y + ox * n + oy * c, a: a + off[2] + (1 - u) * 1.5, s: s * off[3] };
   };
   const list = (i, t) => {
     if (!slots[i]) return away(i);
@@ -232,20 +232,21 @@
     return { x: b.left - o.left + b.width / 2, y: b.top - o.top + b.height / 2, a: Math.sin(t * .5 + i) * .07, s: Math.min(b.width / f.w, b.height / f.h * (f.h > 3 ? 1.2 : 1)) / R };
   };
 
-  // Cada escena: interval en què es manté, posicions, fons, colors propis i quant es fonen les formes (k)
+  // Cada escena: interval en què es manté, posicions, fons, colors propis i k: a quina distància (en radis) comencen a fondre's.
+  // k ha de ser petita: si és gran, les formes es deformen abans de tocar-se i perden la rodonesa
   const SCENES = [
     { a: -1, b: .4, pose: pile.pose, col: { 7: "--bg" }, k: .18 },
     { a: .9, b: 1.7, pose: around(PATI, true, 1.5), orbit: 2, bg: "--bg" },
-    { a: 2.35, b: 5, pose: court, bg: "--bg", k: .45 },
+    { a: 2.35, b: 5, pose: court, bg: "--bg", k: .22 },
     { a: 5.6, b: 6.3, pose: free(QUOTE), orbit: 1, col: { 7: "--bg" } },
-    { a: 6.9, b: 10.1, pose: ring, orbit: 1, bg: "--bg", k: 1.4 },
-    { a: 10.65, b: 11.45, pose: kit(1, 5, [0, -.75, 1.57, .5], 11), bg: "--olive", col: { 1: "--clay", 4: "--taupe", 5: "--bg" }, k: 2.6 },
-    { a: 11.95, b: 12.75, pose: kit(2, 7, [1.75, -1.35, 0, .62], 12.3), bg: "--clay", col: { 2: "--olive", 7: "--bg", 0: "--wine" }, k: 2.6 },
-    { a: 13.25, b: 14.05, pose: kit(3, 4, [1.5, -2.5, -1.1, .5], 13.6), bg: "--sand", col: { 5: "--wine" }, k: 2.6 },
+    { a: 6.9, b: 10.1, pose: ring, orbit: 1, bg: "--bg" },
+    { a: 10.65, b: 11.45, pose: kit(1, 5, [0, -.22, 1.57, .5], 11), bg: "--olive", col: { 1: "--clay", 4: "--taupe", 5: "--bg" }, k: .3 },
+    { a: 11.95, b: 12.75, pose: kit(2, 7, [1.62, -.9, 0, .62], 12.3), bg: "--clay", col: { 2: "--olive", 7: "--bg", 0: "--wine" }, k: .3 },
+    { a: 13.25, b: 14.05, pose: kit(3, 4, [2.28, -3.52, -1.1, .5], 13.6), bg: "--sand", col: { 5: "--wine" }, k: .3 },
     { a: 14.65, b: 15.85, pose: list, bg: "--bg", k: .12 },
     { a: 16.45, b: 99, pose: around(END, true, 1.2), bg: "--wine", col: { 6: "--bg", 7: "--beige" } },
   ];
-  SCENES.forEach((s) => { s.bg = rgb(s.bg || "--beige"); s.colors = FORMS.map((f, i) => rgb((s.col && s.col[i]) || f.color)); s.k = s.k || 2.2; });
+  SCENES.forEach((s) => { s.bg = rgb(s.bg || "--beige"); s.colors = FORMS.map((f, i) => rgb((s.col && s.col[i]) || f.color)); s.k = s.k || .22; });
 
   /* ---- Indicador de fase: [comença, on porta el clic] ---- */
   const PHASES = [[-1, 0], [.7, 1.25], [6.7, 7.2], [10.45, 11.05], [14.4, 15.2], [16.3, 17.2]];
@@ -300,6 +301,7 @@
     const m = 1 - Math.exp(-4 * dt), g = 1 - Math.exp(-3 * dt);
     mouse.x += (mouse.tx - mouse.x) * m; mouse.y += (mouse.ty - mouse.y) * m; mouse.r += (mouse.on - mouse.r) * g;
     gl.uniform4fv(U.t, T); gl.uniform3fv(U.col, C); gl.uniform3fv(U.bg, bg); gl.uniform1f(U.k, mix(A.k, B.k, v));
+    if (steps) steps.style.setProperty("--halo", p > 2.15 && p < 5.3 && courtR > W / 2 - 24 ? "var(--wine)" : story.style.backgroundColor);
     gl.uniform3f(U.mouse, mouse.x * dpr, mouse.y * dpr, mouse.r > .03 ? mouse.r * .7 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
