@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body>
   <div class="progress" aria-hidden="true"></div>
@@ -21,7 +21,7 @@
         <button class="menu-toggle" aria-label="Obre el menú" aria-expanded="false"><span></span><span></span></button>
         <div class="nav-links">
           <div class="pill-nav">
-            <a href="inici.html">Inici</a>
+            <a href="index.html">Inici</a>
             <a href="sobre-nosaltres.html" aria-current="page">Sobre nosaltres</a>
             <a href="els-nostres-kits.html">Els nostres kits</a>
           </div>
@@ -34,8 +34,8 @@
 
     <section class="page-hero">
       <div class="container">
-        <div class="crumbs" data-reveal><a href="inici.html">Inici</a><span>/</span><span>Sobre nosaltres</span></div>
-        <div class="page-hero-grid">
+        <div class="page-card">
+          <p class="hero-eyebrow" data-reveal>Pinyol</p>
           <h1 data-split>Sobre nosaltres</h1>
           <p class="lead" data-reveal style="--d:.3s">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p>
         </div>
@@ -62,7 +62,31 @@
 
     <section class="section section--tight">
       <div class="container">
-        <div class="section-head"><div><span class="label" data-reveal>Els nostres valors</span><h2 data-split>Lorem ipsum dolor</h2></div></div>
+        <div class="section-head">
+          <span class="label" data-reveal>Què s'hi treballa</span>
+          <h2 data-split>Les competències</h2>
+          <p data-reveal>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        </div>
+        <div class="comps" data-stagger=".06">
+          <div class="comp tone-beige"><h3><span>Competència</span> matemàtica, ciències, tecnologia i enginyeria</h3><svg class="forma" style="--w:2.41" viewBox="0 0 241.4 241.4" aria-hidden="true"><path d="M85.4 85.4A50 50 0 0 0 85.4 156.1A50 50 0 0 0 156.1 156.1A50 50 0 1 1 156.1 226.8A50 50 0 0 0 85.4 226.8A50 50 0 0 1 14.6 156.1A50 50 0 0 0 14.6 85.4A50 50 0 1 1 85.4 85.4Z"/></svg></div>
+          <div class="comp tone-sand"><h3><span>Competència</span> ciutadana</h3><svg class="forma" style="--w:2.00" viewBox="0 0 200 200" aria-hidden="true"><path d="M75.0 6.7A50 50 0 0 0 125.0 6.7A50 50 0 0 1 193.3 75.0A50 50 0 0 0 193.3 125.0A50 50 0 0 1 125.0 193.3A50 50 0 0 0 75.0 193.3A50 50 0 0 1 6.7 125.0A50 50 0 0 0 6.7 75.0A50 50 0 0 1 75.0 6.7Z"/></svg></div>
+          <div class="comp tone-taupe"><h3><span>Competència</span> plurilingüe</h3><svg class="forma" style="--w:3.41" viewBox="0 0 341.4 200" aria-hidden="true"><path d="M85.4 14.6A50 50 0 0 0 156.1 14.6A50 50 0 0 1 241.4 50.0A50 50 0 0 0 291.4 100.0A50 50 0 1 1 241.4 150.0A50 50 0 0 0 191.4 100.0A50 50 0 0 1 156.1 85.4A50 50 0 0 0 85.4 85.4A50 50 0 1 1 85.4 14.6Z"/></svg></div>
+          <div class="comp tone-olive"><h3><span>Competència</span> personal, social i d'aprendre a aprendre</h3><svg class="forma" style="--w:4.41" viewBox="0 0 441.4 200" aria-hidden="true"><path d="M100.0 50.0A50 50 0 0 0 150.0 100.0A50 50 0 0 1 185.4 114.6A50 50 0 0 0 256.1 114.6A50 50 0 0 1 291.4 100.0A50 50 0 0 0 341.4 50.0A50 50 0 1 1 391.4 100.0A50 50 0 0 0 341.4 150.0A50 50 0 0 1 256.1 185.4A50 50 0 0 0 185.4 185.4A50 50 0 0 1 100.0 150.0A50 50 0 0 0 50.0 100.0A50 50 0 1 1 100.0 50.0Z"/></svg></div>
+          <div class="comp tone-clay"><h3><span>Competència</span> personal, social i d'aprendre a aprendre</h3><svg class="forma" style="--w:3.83" viewBox="0 0 382.8 100" aria-hidden="true"><path d="M85.4 14.6A50 50 0 0 0 156.1 14.6A50 50 0 0 1 226.8 14.6A50 50 0 0 0 297.5 14.6A50 50 0 1 1 297.5 85.4A50 50 0 0 0 226.8 85.4A50 50 0 0 1 156.1 85.4A50 50 0 0 0 85.4 85.4A50 50 0 1 1 85.4 14.6Z"/></svg></div>
+          <div class="comp tone-mauve"><h3><span>Competència</span> comunicació lingüística</h3><svg class="forma" style="--w:2.41" viewBox="0 0 241.4 170.7" aria-hidden="true"><path d="M37.1 72.4A50 50 0 0 0 72.4 37.1A50 50 0 0 1 169.0 37.1A50 50 0 0 0 204.4 72.4A50 50 0 1 1 156.1 156.1A50 50 0 0 0 85.4 156.1A50 50 0 1 1 37.1 72.4Z"/></svg></div>
+          <div class="comp tone-rose"><h3><span>Competència</span> consciència i expressió corporal</h3><svg class="forma" style="--w:2.41" viewBox="0 0 241.4 100" aria-hidden="true"><path d="M85.4 14.6A50 50 0 0 0 156.1 14.6A50 50 0 1 1 156.1 85.4A50 50 0 0 0 85.4 85.4A50 50 0 1 1 85.4 14.6Z"/></svg></div>
+          <div class="comp tone-wine"><h3><span>Competència</span> digital</h3><svg class="forma" style="--w:1.00" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 50a50 50 0 1 1 100 0a50 50 0 1 1-100 0Z"/></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container">
+        <div class="section-head">
+          <span class="label" data-reveal>Els nostres valors</span>
+          <h2 data-split>Lorem ipsum dolor</h2>
+          <p data-reveal>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        </div>
         <div class="values" data-stagger=".1">
           <div class="value tone-beige"><svg class="forma" style="--w:1.00" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 50a50 50 0 1 1 100 0a50 50 0 1 1-100 0Z"/></svg><span class="n">01</span><h3>Lorem ipsum</h3><p>Dolor sit amet, consectetur adipiscing elit sed do.</p></div><div class="value tone-sand"><svg class="forma" style="--w:2.41" viewBox="0 0 241.4 100" aria-hidden="true"><path d="M85.4 14.6A50 50 0 0 0 156.1 14.6A50 50 0 1 1 156.1 85.4A50 50 0 0 0 85.4 85.4A50 50 0 1 1 85.4 14.6Z"/></svg><span class="n">02</span><h3>Dolor sit</h3><p>Ut enim ad minim veniam, quis nostrud exercitation.</p></div><div class="value tone-olive"><svg class="forma" style="--w:3.83" viewBox="0 0 382.8 100" aria-hidden="true"><path d="M85.4 14.6A50 50 0 0 0 156.1 14.6A50 50 0 0 1 226.8 14.6A50 50 0 0 0 297.5 14.6A50 50 0 1 1 297.5 85.4A50 50 0 0 0 226.8 85.4A50 50 0 0 1 156.1 85.4A50 50 0 0 0 85.4 85.4A50 50 0 1 1 85.4 14.6Z"/></svg><span class="n">03</span><h3>Amet elit</h3><p>Duis aute irure dolor in reprehenderit in voluptate.</p></div><div class="value tone-wine"><svg class="forma" style="--w:2.41" viewBox="0 0 241.4 241.4" aria-hidden="true"><path d="M85.4 85.4A50 50 0 0 0 85.4 156.1A50 50 0 0 0 156.1 156.1A50 50 0 1 1 156.1 226.8A50 50 0 0 0 85.4 226.8A50 50 0 0 1 14.6 156.1A50 50 0 0 0 14.6 85.4A50 50 0 1 1 85.4 85.4Z"/></svg><span class="n">04</span><h3>Tempor</h3><p>Excepteur sint occaecat cupidatat non proident.</p></div>
         </div>
@@ -71,7 +95,11 @@
 
     <section class="section section--tight">
       <div class="container">
-        <div class="section-head"><div><span class="label" data-reveal>L'equip</span><h2 data-split>Les persones darrere Pinyol</h2></div></div>
+        <div class="section-head">
+          <span class="label" data-reveal>L'equip</span>
+          <h2 data-split>Les persones darrere Pinyol</h2>
+          <p data-reveal>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        </div>
         <div class="team" data-stagger=".1">
           <div class="member"><div class="ph tone-clay" data-label="Foto"><svg class="forma" style="--w:3.83" viewBox="0 0 382.8 100" aria-hidden="true"><path d="M85.4 14.6A50 50 0 0 0 156.1 14.6A50 50 0 0 1 226.8 14.6A50 50 0 0 0 297.5 14.6A50 50 0 1 1 297.5 85.4A50 50 0 0 0 226.8 85.4A50 50 0 0 1 156.1 85.4A50 50 0 0 0 85.4 85.4A50 50 0 1 1 85.4 14.6Z"/></svg></div><h3>Nom Cognom</h3><p>Fundadora</p></div><div class="member"><div class="ph tone-mauve" data-label="Foto"><svg class="forma" style="--w:2.41" viewBox="0 0 241.4 170.7" aria-hidden="true"><path d="M37.1 72.4A50 50 0 0 0 72.4 37.1A50 50 0 0 1 169.0 37.1A50 50 0 0 0 204.4 72.4A50 50 0 1 1 156.1 156.1A50 50 0 0 0 85.4 156.1A50 50 0 1 1 37.1 72.4Z"/></svg></div><h3>Nom Cognom</h3><p>Disseny</p></div><div class="member"><div class="ph tone-rose" data-label="Foto"><svg class="forma" style="--w:2.41" viewBox="0 0 241.4 100" aria-hidden="true"><path d="M85.4 14.6A50 50 0 0 0 156.1 14.6A50 50 0 1 1 156.1 85.4A50 50 0 0 0 85.4 85.4A50 50 0 1 1 85.4 14.6Z"/></svg></div><h3>Nom Cognom</h3><p>Tallers</p></div><div class="member"><div class="ph tone-wine" data-label="Foto"><svg class="forma" style="--w:1.00" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 50a50 50 0 1 1 100 0a50 50 0 1 1-100 0Z"/></svg></div><h3>Nom Cognom</h3><p>Comunitat</p></div>
         </div>
@@ -80,7 +108,11 @@
 
     <section class="section section--tight">
       <div class="container">
-        <div class="section-head"><div><span class="label" data-reveal>El nostre camí</span><h2 data-split>Lorem ipsum sit amet</h2></div></div>
+        <div class="section-head">
+          <span class="label" data-reveal>El nostre camí</span>
+          <h2 data-split>Lorem ipsum sit amet</h2>
+          <p data-reveal>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        </div>
         <div class="timeline" data-stagger=".1">
           <div class="t-item"><span class="year">2022</span><h3>Lorem ipsum</h3><p>Dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.</p></div><div class="t-item"><span class="year">2023</span><h3>Dolor sit</h3><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p></div><div class="t-item"><span class="year">2024</span><h3>Amet elit</h3><p>Duis aute irure dolor in reprehenderit in voluptate velit esse.</p></div><div class="t-item"><span class="year">2026</span><h3>Tempor</h3><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa.</p></div>
         </div>
@@ -106,7 +138,7 @@
         <div data-reveal style="--d:.08s">
           <h4>Menú</h4>
           <ul>
-            <li><a href="inici.html">Inici</a></li>
+            <li><a href="index.html">Inici</a></li>
             <li><a href="sobre-nosaltres.html">Sobre nosaltres</a></li>
             <li><a href="els-nostres-kits.html">Els nostres kits</a></li>
             <li><a href="demana-informacio.html">Demana informació</a></li>
@@ -137,6 +169,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js"></script>
+  <script src="assets/js/main.js?v=3"></script>
 </body>
 </html>

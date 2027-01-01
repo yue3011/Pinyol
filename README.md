@@ -3,8 +3,7 @@
 Web amb la identitat visual de Pinyol (HTML, CSS i JavaScript, sense dependències) publicada amb GitHub Pages: https://yue3011.github.io/Pinyol/
 
 ## Pàgines
-- `index.html` · Portada (només el logo)
-- `inici.html` · Inici
+- `index.html` · Inici (`inici.html` hi redirigeix)
 - `sobre-nosaltres.html` · Sobre nosaltres
 - `els-nostres-kits.html` · Els nostres kits
 - `demana-informacio.html` · Demana informació
@@ -15,6 +14,7 @@ Web amb la identitat visual de Pinyol (HTML, CSS i JavaScript, sense dependènci
 - **Formes:** classes `tone-*` (parelles de color) i `.forma` a `style.css`.
 - **Animacions i interaccions:** `assets/js/main.js`.
 - **Imatges:** les caixes de color amb una forma (`<div class="ph" ...>`) marquen on aniran les fotos. Per posar-ne una, afegeix dins la caixa `<img src="assets/img/foto.jpg" alt="..." style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`.
+- **Foto de la portada:** deseu-la a `assets/img/portada.jpg` i canvieu `--hero-photo` a `style.css`.
 - **Formulari:** ara només mostra un missatge de "gràcies". Per rebre els missatges al correu, connecta'l a un servei com Formspree (vegeu el `TODO` a `main.js`).
 
 Els textos són *lorem ipsum* de mostra.
