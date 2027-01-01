@@ -1,0 +1,251 @@
+/* PINYOL · recorregut amb scroll de la pàgina d'inici.
+   Les formes de la marca (contorn exacte: cercles units per arcs del mateix radi) són les protagonistes:
+   viatgen d'una escena a l'altra amb el scroll i, quan es troben, es fonen.
+   Temps de les escenes: data-in / data-out a index.html i SCENES aquí sota (1 unitat = UNIT pantalles). */
+(() => {
+  const root = document.documentElement;
+  const story = document.querySelector("[data-story]"), canvas = document.querySelector(".stage-canvas");
+  if (!story || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
+  if (!gl) return; // sense WebGL les escenes queden una sota l'altra
+
+  const S = 2 * Math.SQRT2, Q = Math.SQRT2; // distància entre cercles units, en radis
+  // wide / tall: posició [x, y] i costat del text on viu cada forma quan envolta un text
+  const FORMS = [
+    { color: "--clay",  pts: [[0, 0], [S, 0], [S + 2, 2]],                  wide: [.30, .11, "top"],    tall: [.24, .09, "top"] },
+    { color: "--mauve", pts: [[0, 0], [2, 2], [2 + S, 2], [4 + S, 0]],      wide: [.63, .12, "top"],    tall: [.56, .27, "top"] },
+    { color: "--taupe", pts: [[0, 0], [Q, -Q], [S, 0]], closed: true,       wide: [.90, .25, "right"],  tall: [.84, .10, "top"] },
+    { color: "--rose",  pts: [[0, 0], [2, 0], [2, 2], [0, 2]], closed: true, wide: [.90, .68, "right"], tall: [.80, .72, "bottom"] },
+    { color: "--olive", pts: [[0, 0], [S, 0], [2 * S, 0]],                  wide: [.64, .90, "bottom"], tall: [.66, .90, "bottom"] },
+    { color: "--sand",  pts: [[0, 0], [S, 0]],                              wide: [.34, .89, "bottom"], tall: [.32, .73, "bottom"] },
+    { color: "--wine",  pts: [[0, 0], [0, S], [S, S]],                      wide: [.10, .50, "left"],   tall: [.14, .90, "bottom"] },
+    { color: "--wine",  pts: [[0, 0]],                                      wide: [.49, 1.0, "bottom"], tall: [.50, 1.0, "bottom"] }, // la pilota
+  ];
+  const N = FORMS.length, BALL = N - 1;
+  FORMS.forEach((f) => {
+    const lo = (k) => Math.min(...f.pts.map((p) => p[k])), hi = (k) => Math.max(...f.pts.map((p) => p[k]));
+    const mx = (lo(0) + hi(0)) / 2, my = (lo(1) + hi(1)) / 2;
+    f.w = hi(0) - lo(0) + 2; f.h = hi(1) - lo(1) + 2;
+    f.pts = f.pts.map((p) => [p[0] - mx, p[1] - my]);
+    f.ext = Math.max(...f.pts.map((p) => Math.hypot(...p))) + 1;
+  });
+
+  /* Distància exacta a cada forma, en radis. Entre dos cercles units, el coll el dibuixen
+     dos arcs còncaus de radi 1 amb centre a F. */
+  const v = (p) => `vec2(${p[0].toFixed(5)},${p[1].toFixed(5)})`;
+  const shapeFn = (f, n) => {
+    const P = f.pts, edges = P.slice(1).map((b, i) => [P[i], b]);
+    if (f.closed) edges.push([P[P.length - 1], P[0]]);
+    const fillet = ([a, b], side) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], D = Math.hypot(dx, dy), h = Math.sqrt(4 - D * D / 4) * side;
+      return [(a[0] + b[0]) / 2 + dy / D * h, (a[1] + b[1]) / 2 - dx / D * h];
+    };
+    let s = `float s${n}(vec2 p){float far=length(p)-${(f.ext + 1).toFixed(3)};if(far>6.)return far;float d=${P.map((c) => `length(p-${v(c)})`).reduce((a, b) => `min(${a},${b})`)}-1.;`;
+    if (f.closed) {
+      s += "float m=-9.,o=-9.;";
+      edges.forEach((e) => { const F = fillet(e, 1); s += `o=max(o,side(p,${v(e[0])},${v(e[1])}));m=max(m,1.-length(p-${v(F)}));if(tri(p,${v(e[0])},${v(e[1])},${v(F)}))d=min(d,1.-length(p-${v(F)}));`; });
+      s += "if(o<0.)d=min(d,m);";
+    } else edges.forEach((e) => {
+      const F = fillet(e, 1), G = fillet(e, -1);
+      s += `if(tri(p,${v(e[0])},${v(e[1])},${v(F)})||tri(p,${v(e[0])},${v(e[1])},${v(G)}))d=min(d,1.-min(length(p-${v(F)}),length(p-${v(G)})));`;
+    });
+    return s + "return d;}";
+  };
+
+  const fs = `${gl.getExtension("OES_standard_derivatives") ? "#extension GL_OES_standard_derivatives : enable\n#define AA clamp(length(vec2(dFdx(d), dFdy(d))), .2 / r, 1.5 / r)" : "#define AA (1. / r)"}
+    precision highp float;
+    uniform vec2 res; uniform float r; uniform vec4 t[${N}]; uniform vec3 col[${N}]; uniform vec3 bg, dot; uniform vec3 mouse; uniform float k;
+    float side(vec2 p, vec2 a, vec2 b){ vec2 e = b - a, q = p - a; return e.y * q.x - e.x * q.y; } // > 0: fora
+    bool tri(vec2 p, vec2 a, vec2 b, vec2 c){ float x = side(p, a, b), y = side(p, b, c), z = side(p, c, a); return (x >= 0. && y >= 0. && z >= 0.) || (x <= 0. && y <= 0. && z <= 0.); }
+    float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * h * k / 6.; }
+    ${FORMS.map(shapeFn).join("\n")}
+    float wt(float e){ return exp(-clamp(e * 3.3 / k, -9., 60.)); }
+    vec2 loc(vec2 p, vec4 t){ vec2 q = (p - t.xy) / r; return vec2(q.x * t.z + q.y * t.w, q.y * t.z - q.x * t.w); }
+    void main(){
+      vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
+      float d = 1e4, w = 0., e, m; vec3 c = vec3(0.);
+      ${FORMS.map((_, i) => `e = s${i}(loc(p, t[${i}])) / length(t[${i}].zw); m = wt(e); c += col[${i}] * m; w += m; d = smin(d, e, k);`).join("\n      ")}
+      if (mouse.z > 0.) { e = length(p - mouse.xy) / r - mouse.z; m = wt(e); c += dot * m; w += m; d = smin(d, e, min(k, 1.6)); }
+      gl_FragColor = vec4(mix(c / max(w, 1e-36), bg, smoothstep(-.75, .75, d / AA)), 1.);
+    }`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { return; }
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; ["res", "r", "t", "col", "bg", "dot", "mouse", "k"].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+  const css = getComputedStyle(root);
+  const rgb = (name) => { const h = css.getPropertyValue(name).trim(); return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
+  gl.uniform3fv(U.dot, rgb("--sand"));
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ease = (x) => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10); };
+  const mix = (a, b, u) => a + (b - a) * u;
+
+  /* ---- Textos ---- */
+  const layers = [...story.querySelectorAll(".scene")].map((el) => ({
+    el, box: null, from: +el.dataset.in, to: +el.dataset.out, inner: el.querySelector(".scene-in"),
+    lines: [...el.querySelectorAll(".ln")].map((l) => ({ l, x: parseFloat(l.style.getPropertyValue("--x")) || 0, n: l.querySelector("[data-n]") })),
+  }));
+  const layer = (t) => layers.find((l) => l.from <= t && l.to >= t);
+  const LAND = layers[0], PATI = layer(1), QUOTE = layer(6), END = layers[layers.length - 1];
+  const slots = []; story.querySelectorAll("[data-slot]").forEach((s) => (slots[+s.dataset.slot] = s));
+  const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".");
+
+  /* ---- Mides ---- */
+  const UNIT = .8, END_AT = 17.3; // pantalles de scroll per unitat de temps i final del recorregut
+  story.style.setProperty("--n", (END_AT * UNIT + 1).toFixed(2));
+  root.classList.add("is-story");
+  let W, H, HC, dpr, R, key, courtR, quality = 1;
+  const resize = () => {
+    W = canvas.clientWidth; HC = canvas.clientHeight; H = canvas.parentElement.clientHeight;
+    dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4e6 / (W * HC))) * quality;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(HC * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    key = H > W ? "tall" : "wide";
+    R = key === "tall" ? Math.min(W * .074, H * .038) : Math.min(W * .036, H * .06);
+    layers.forEach((l) => { const g = R * 1.5, i = l.inner; l.box = { left: i.offsetLeft - g, right: i.offsetLeft + i.offsetWidth + g, top: i.offsetTop - g, bottom: i.offsetTop + i.offsetHeight + g }; });
+    // Radi de la pilota perquè ocupi exactament el 70 % de la pantalla
+    const cover = (r) => { let a = 0; for (let j = 0; j < 200; j++) { const y = (j + .5) / 200 * H / 2; a += y < r ? Math.min(W / 2, Math.sqrt(r * r - y * y)) : 0; } return a / 200 / (W / 2); };
+    let lo = 0, hi = W + H; for (let j = 0; j < 30; j++) { const m = (lo + hi) / 2; if (cover(m) < .7) lo = m; else hi = m; } courtR = lo;
+    gl.uniform2f(U.res, canvas.width, canvas.height); gl.uniform1f(U.r, R * dpr);
+  };
+
+  /* ---- Posicions de les formes a cada escena: { x, y, a (gir), s (mida) } ---- */
+  const soft = (x) => { const q = R * .5; return q * Math.log(1 + Math.exp(Math.min(x / q, 50))); }; // empeny sense cops
+  const FLIP = { top: "bottom", bottom: "top", left: "right", right: "left" };
+  const around = (l, flip, ball = 1) => (i, t) => {
+    let [hx, hy, edge] = FORMS[i][key]; const box = l.box, s = i === BALL ? ball : 1;
+    if (flip) { hx = 1 - hx; hy = 1 - hy; edge = FLIP[edge]; }
+    const a = Math.sin(t * .13 + i * 1.9) * .32 + (flip ? .5 : 0), c = Math.cos(a), n = Math.sin(a);
+    const along = (Math.sin(t * .21 + i * 2.4) + Math.sin(t * .137 + i * 4.1) * .6) * R * 1.35, across = Math.sin(t * .17 + i * 1.3) * R * .7;
+    const vert = edge === "left" || edge === "right";
+    let x = hx * W + (vert ? across : along), y = hy * H + (vert ? along : across);
+    const xs = FORMS[i].pts.map((p) => (p[0] * c - p[1] * n) * s), ys = FORMS[i].pts.map((p) => (p[0] * n + p[1] * c) * s);
+    if (edge === "top") y -= soft(y + Math.max(...ys) * R - box.top);
+    if (edge === "bottom") y += soft(box.bottom - y - Math.min(...ys) * R);
+    if (edge === "left") x -= soft(x + Math.max(...xs) * R - box.left);
+    if (edge === "right") x += soft(box.right - x - Math.min(...xs) * R);
+    return { x, y, a, s };
+  };
+  const away = (i) => { const g = i / N * 6.283 + .5, d = Math.hypot(W, H) / 2 + R * 6; return { x: W / 2 + Math.cos(g) * d, y: H / 2 + Math.sin(g) * d, a: g, s: 1 }; };
+  const land = (i, t) => (i === BALL ? { x: W / 2, y: H + R * 5, a: 0, s: 1 } : around(LAND)(i, t));
+  // La pilota ocupa el 70 % i la resta es reparteix els racons
+  const court = (i, t) => {
+    if (i === BALL) return { x: W / 2, y: H / 2, a: 0, s: courtR / R };
+    const c = Math.atan2(H, W), spot = [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]][i], off = (i < 3 ? -1 : i > 3 ? 1 : 0) * .15;
+    const g = c + off, b = Math.min(W / 2 / Math.cos(g), H / 2 / Math.sin(g)), d = mix(courtR, b, .6) + Math.sin(t * .5 + i * 2) * R * .08;
+    return { x: W / 2 + Math.cos(g) * d * spot[0], y: H / 2 + Math.sin(g) * d * spot[1], a: i * 1.3 + Math.sin(t * .3 + i) * .2, s: .36 };
+  };
+  const ring = (i, t, p) => {
+    const g = i / N * 6.283 + (p - 6.9) * .6 + t * .05, wide = key === "wide";
+    return { x: W / 2 + Math.cos(g) * W * (wide ? .37 : .5), y: H / 2 + Math.sin(g) * H * (wide ? .385 : .37), a: g + 1.57, s: wide ? .6 : .62 };
+  };
+  // A cada kit, una forma gran i una de petita que s'hi acosta i s'hi fon
+  const kit = (main, mate, off, at) => (i, t, p) => {
+    if (i !== main && i !== mate) return away(i);
+    const wide = key === "wide", u = ease((p - at + .6) / .75), f = FORMS[main];
+    const s = Math.min((wide ? W * .36 : W * .68) / (f.w * R), (wide ? H * .56 : H * .25) / (f.h * R));
+    const x = W * (wide ? .735 : .5), y = H * (wide ? .5 : .27), a = Math.sin(t * .25) * .08 + (p - at) * .18;
+    if (i === main) return { x, y, a, s };
+    const far = mix(2.1, 1, u) + Math.sin(t * .45) * .06, c = Math.cos(a), n = Math.sin(a), ox = off[0] * far * s * R, oy = off[1] * far * s * R;
+    return { x: x + ox * c - oy * n, y: y + ox * n + oy * c, a: off[2] + Math.sin(t * .3) * .25 + (1 - u) * 1.5, s: s * off[3] };
+  };
+  const list = (i, t) => {
+    if (!slots[i]) return away(i);
+    const b = slots[i].getBoundingClientRect(), o = canvas.getBoundingClientRect(), f = FORMS[i];
+    return { x: b.left - o.left + b.width / 2, y: b.top - o.top + b.height / 2, a: Math.sin(t * .5 + i) * .07, s: Math.min(b.width / f.w, b.height / f.h * (f.h > 3 ? 1.2 : 1)) / R };
+  };
+
+  // Cada escena: interval en què es manté, posicions, fons, colors propis i quant es fonen les formes (k)
+  const SCENES = [
+    { a: -1, b: .4, pose: land },
+    { a: .9, b: 1.7, pose: around(PATI, true, 1.5) },
+    { a: 2.35, b: 5, pose: court, k: .45 },
+    { a: 5.6, b: 6.3, pose: around(QUOTE, false) },
+    { a: 6.9, b: 10.1, pose: ring, k: 1.4 },
+    { a: 10.65, b: 11.45, pose: kit(1, 5, [0, -.75, 1.57, .5], 11), bg: "--olive", col: { 1: "--clay", 4: "--taupe" }, k: 2.6 },
+    { a: 11.95, b: 12.75, pose: kit(2, 7, [1.75, -1.35, 0, .62], 12.3), bg: "--clay", col: { 2: "--olive", 7: "--beige", 0: "--wine" }, k: 2.6 },
+    { a: 13.25, b: 14.05, pose: kit(3, 4, [1.5, -2.5, -1.1, .5], 13.6), bg: "--sand", col: { 5: "--wine" }, k: 2.6 },
+    { a: 14.65, b: 15.85, pose: list, k: .12 },
+    { a: 16.45, b: 99, pose: around(END, true, 1.2), bg: "--wine", col: { 6: "--beige", 7: "--beige" } },
+  ];
+  SCENES.forEach((s) => { s.bg = rgb(s.bg || "--beige"); s.colors = FORMS.map((f, i) => rgb((s.col && s.col[i]) || f.color)); s.k = s.k || 2.2; });
+
+  /* ---- Dibuix ---- */
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0, r: 0, on: 0 };
+  const T = new Float32Array(N * 4), C = new Float32Array(N * 3);
+  const text = (p) => layers.forEach((L) => {
+    const near = p > L.from - .1 && p < L.to + .35;
+    if (!near && L.off) return;
+    L.off = !near;
+    L.el.classList.toggle("is-live", p > L.from && p < L.to);
+    if (!L.lines.length || L === LAND) { const o = ease((p - .05) / .45); L.inner.style.opacity = 1 - o; L.inner.style.transform = `translate3d(0,${-o * H * .22}px,0) scale(${1 + o * .12})`; return; }
+    L.lines.forEach((n, j) => {
+      const d = Math.min(j, 7) * .045, i = ease((p - L.from + .08 - d) / .38), o = ease((p - L.to - .02 + .1 - d * .5) / .3);
+      n.l.style.opacity = i * (1 - o);
+      n.l.style.transform = `translate3d(${n.x * (1 - i - o) * W * .07}px,${((1 - i) * .09 - o * .11) * H}px,0)`;
+      if (n.n) n.n.textContent = fmt(+n.n.dataset.n * ease((p - L.from + .1) / .42));
+    });
+  });
+  const draw = (p, t, dt) => {
+    text(p);
+    let j = SCENES.findIndex((s) => p <= s.b); if (j < 0) j = SCENES.length - 1;
+    const B = SCENES[j], A = p < B.a ? SCENES[j - 1] : B, u = A === B ? 1 : (p - A.b) / (B.a - A.b), v = ease(u);
+    for (let i = 0; i < N; i++) {
+      let q = B.pose(i, t, p);
+      if (A !== B) {
+        const o = A.pose(i, t, p), e = ease(u * 1.3 - .3 * ((i * 3) % N) / N);
+        const turn = ((q.a - o.a + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI;
+        q = { x: mix(o.x, q.x, e), y: mix(o.y, q.y, e), a: o.a + turn * e, s: Math.exp(mix(Math.log(o.s), Math.log(q.s), e)) };
+      }
+      T.set([q.x * dpr, q.y * dpr, Math.cos(q.a) / q.s, Math.sin(q.a) / q.s], i * 4);
+      for (let h = 0; h < 3; h++) C[i * 3 + h] = mix(A.colors[i][h], B.colors[i][h], v);
+    }
+    const bg = B.bg.map((c, h) => mix(A.bg[h], c, v));
+    story.style.backgroundColor = `rgb(${bg.map((c) => Math.round(c * 255))})`;
+    const m = 1 - Math.exp(-4 * dt), g = 1 - Math.exp(-3 * dt);
+    mouse.x += (mouse.tx - mouse.x) * m; mouse.y += (mouse.ty - mouse.y) * m; mouse.r += (mouse.on - mouse.r) * g;
+    gl.uniform4fv(U.t, T); gl.uniform3fv(U.col, C); gl.uniform3fv(U.bg, bg); gl.uniform1f(U.k, mix(A.k, B.k, v));
+    gl.uniform3f(U.mouse, mouse.x * dpr, mouse.y * dpr, mouse.r > .03 ? mouse.r * .7 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  /* ---- Scroll suau: el recorregut persegueix el scroll real sense segrestar-lo ---- */
+  const header = document.querySelector(".site-header");
+  const target = () => scrollY / (H * UNIT);
+  const goTo = (p) => scrollTo({ top: p * H * UNIT, behavior: "smooth" });
+  let pos = 0, time = 0, last = 0, frames = 0, slow = 0;
+  const frozen = new URLSearchParams(location.search).get("t"); // ?t=12 congela el moviment propi (per a captures)
+  const refresh = () => { resize(); draw(pos, frozen !== null ? +frozen : time, 0); };
+  resize(); pos = target(); refresh();
+  new ResizeObserver(refresh).observe(canvas);
+  document.fonts && document.fonts.ready.then(refresh);
+
+  const menu = () => header && header.classList.toggle("is-on", scrollY > H * .6);
+  addEventListener("scroll", menu, { passive: true }); menu();
+  story.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goTo(+a.dataset.go); }));
+  // Amb el teclat, el focus porta a l'escena de l'enllaç
+  layers.forEach((L) => L.el.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible") && !L.el.classList.contains("is-live")) goTo(L === LAND ? 0 : L.from + .45); }));
+  if (matchMedia("(hover: hover)").matches) {
+    addEventListener("pointermove", (e) => { mouse.tx = e.clientX; mouse.ty = e.clientY; if (!mouse.on) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = 1; } });
+    document.addEventListener("mouseleave", () => (mouse.on = 0));
+  }
+
+  const loop = (ms) => {
+    requestAnimationFrame(loop);
+    const dt = Math.min((ms - last) / 1000, .05); last = ms;
+    if (frozen !== null) { pos = target(); draw(pos, +frozen, 0); return; }
+    if (scrollY > story.offsetHeight) return; // ja no es veu
+    time += dt; pos += (target() - pos) * (1 - Math.exp(-5.5 * dt));
+    // Si l'equip va just, baixa la resolució del dibuix
+    slow += dt; if (++frames === 45) { if (slow / 45 > .022 && quality > .5) { quality *= .8; resize(); } frames = slow = 0; }
+    draw(pos, time, dt);
+  };
+  requestAnimationFrame(loop);
+})();

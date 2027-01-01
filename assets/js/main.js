@@ -50,6 +50,8 @@
     const open = document.body.classList.toggle("menu-open");
     toggle.setAttribute("aria-expanded", open);
   });
+  // Un enllaç dins de la mateixa pàgina tanca el menú
+  $$('.nav-links a[href^="#"]').forEach((l) => l.addEventListener("click", () => { document.body.classList.remove("menu-open"); toggle?.setAttribute("aria-expanded", false); }));
 
   /* ---- Títols paraula a paraula / lletra a lletra ---- */
   const splitText = (el, byLetter) => {
