@@ -133,39 +133,33 @@ p { margin: 0 0 1em; color: var(--muted); }
   --hero-photo: none; color: #fff; border-radius: calc(var(--radius) * 1.3); position: relative; overflow: hidden; isolation: isolate;
   background: var(--hero-photo) center / cover no-repeat, linear-gradient(115deg, var(--wine) 0%, #7d2a40 34%, #a34d62 62%, var(--clay) 84%, var(--sand) 112%);
 }
-.hero-card { min-height: min(660px, 80vh); padding: clamp(28px, 4vw, 52px); display: flex; flex-direction: column; justify-content: center; gap: clamp(28px, 4vw, 48px); }
-.hero-main { display: flex; justify-content: space-between; align-items: center; gap: 40px; }
+.hero-card { min-height: min(660px, 80vh); padding: clamp(28px, 4vw, 52px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 .hero-card h1 { max-width: 13.5em; margin: 0 0 26px; }
 .hero-eyebrow { color: #fff; margin: 0 0 14px; }
-.hero-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-.hero-chips, .hero-social { display: flex; flex-wrap: wrap; gap: 8px; }
-.hero-chips span { padding: 7px 15px; border-radius: 999px; font-size: .9rem; background: rgba(60, 10, 24, .32); }
-.hero-social a { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(60, 10, 24, .32); transition: background .4s; }
-.hero-social a:hover { background: var(--wine); }
-.hero-social svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.hero-facts { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; gap: 14px 30px; flex-wrap: wrap; font-size: .95rem; }
-.badge { position: relative; width: 124px; height: 124px; flex: none; display: grid; place-items: center; }
-.badge-ring { position: absolute; inset: 0; animation: spin 24s linear infinite; }
-.badge-ring text { fill: #fff; font-size: 11px; }
-.badge > svg:last-child { height: 34px; width: auto; fill: #fff; }
-@keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- Tira de formes ---------- */
 .marks { overflow: hidden; border-radius: 24px; }
 .marks-track { display: flex; width: max-content; animation: marquee 36s linear infinite; }
 .mark { width: 128px; height: 104px; margin-right: 20px; flex: none; border-radius: 24px; background: var(--bg); display: grid; place-items: center; }
 .mark .forma { --u: 21px; }
-.motto { text-align: center; margin: 44px 0 0; }
 
 /* ---------- Tres targetes ---------- */
 .services { background: rgba(255,255,255,.6); border-radius: calc(var(--radius) * 1.2); padding: clamp(14px, 3vw, 36px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .service { background: var(--bg); border-radius: var(--radius); padding: 30px 26px; text-align: center; display: flex; flex-direction: column; align-items: center; transition: transform .6s var(--ease); }
 .service:hover { transform: translateY(-6px); }
-.service-icon { width: 54px; height: 54px; border-radius: 50%; background: var(--wine); display: grid; place-items: center; margin-bottom: 20px; }
-.service-icon .forma { --u: 10px; --forma: #fff; }
+.service-num { font-family: var(--font-display); font-size: clamp(3rem, 5vw, 4.2rem); font-weight: 300; line-height: 1; letter-spacing: -.03em; color: var(--rose); margin-bottom: 14px; }
 .service h3 { margin-bottom: 8px; }
 .service p { margin-bottom: 22px; }
 .chip-soft { margin-top: auto; font-size: .88rem; color: var(--muted); background: var(--page); padding: 6px 15px; border-radius: 999px; }
+
+a.chip-soft { transition: background .4s, color .4s; }
+a.chip-soft:hover { background: var(--wine); color: #fff; }
+
+/* ---------- Pregunta ---------- */
+.question { background: var(--olive); color: #fff; text-align: center; border-radius: calc(var(--radius) * 1.3); padding: clamp(48px, 7vw, 96px) clamp(24px, 7vw, 100px); }
+.question h2 { font-size: clamp(1.6rem, 2.9vw, 2.4rem); line-height: 1.25; margin: 0 auto 22px; max-width: 24em; }
+.question p { color: #fff; margin: 0 0 18px; }
+.question p:last-child { margin: 0; }
 
 /* ---------- Kits destacats (targetes grans) ---------- */
 .projects { display: grid; gap: 28px; }
@@ -479,6 +473,4 @@ html:not(.js) .pill-nav a[aria-current] { background: #fff; }
   .hero-card { min-height: 560px; }
 }
 @media (max-width: 640px) {
-  .badge { display: none; }
-  .hero-facts { display: grid; grid-template-columns: 1fr 1fr; }
 }
