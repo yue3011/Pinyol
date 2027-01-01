@@ -111,8 +111,11 @@ p { margin: 0 0 1em; color: var(--muted); }
 
 /* Logo (SVG en línia; també a assets/img/logo-pinyol.svg) */
 .logo-svg path { fill: currentColor; }
-.js [data-logo] g { transform: translateY(205px); transition: transform 1.3s var(--ease); transition-delay: calc(var(--i) * 70ms + .15s); }
-.js [data-logo].is-visible g { transform: none; }
+/* Les lletres apareixen senceres, una a una */
+[data-logo] .logo-svg { overflow: visible; }
+.js [data-logo] g { transform: scale(.3); opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transition: transform .8s cubic-bezier(.34, 1.5, .5, 1), opacity .25s; transition-delay: calc(var(--i) * 75ms + var(--wait, .1s)); }
+.js [data-logo].is-visible g { transform: none; opacity: 1; }
+.is-story .landing-logo { --wait: 1.15s; } /* quan les formes ja han caigut */
 .nav .logo { justify-self: start; }
 .nav-links { display: flex; align-items: center; gap: 18px; }
 .nav-links > .btn { justify-self: end; }
@@ -507,7 +510,8 @@ html:not(.js) .pill-nav a[aria-current] { background: #fff; }
 .scene .src { font-size: .82rem; margin-top: 22px; opacity: .8; }
 .scene .src a { text-decoration: underline; text-underline-offset: 3px; }
 .scene--court { background: var(--wine); color: var(--beige); }
-.scene--court .scene-in { width: min(900px, 84vw); }
+.scene--court .scene-in { width: min(900px, 84vw); display: flex; flex-direction: column; align-items: center; }
+.scene--court .num { width: max-content; } /* el número pot ser més ample que la caixa: així queda sempre al mig del cercle */
 .scene--court p:not(.num) { max-width: 34em; margin-inline: auto; }
 .scene--court p { margin-bottom: 0; }
 .scene--court h3 { font-size: clamp(1.35rem, 2.6vw, 2.1rem); margin-bottom: 14px; }

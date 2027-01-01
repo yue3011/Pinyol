@@ -21,7 +21,7 @@
     { color: "--wine",  pts: [[0, 0], [0, S], [S, S]],                      wide: [.10, .50, "left"],   tall: [.14, .90, "bottom"] },
     { color: "--wine",  pts: [[0, 0]],                                      wide: [.49, 1.0, "bottom"], tall: [.50, 1.0, "bottom"] }, // la pilota
   ];
-  const N = FORMS.length, BALL = N - 1;
+  const N = FORMS.length, BALL = N - 1, BRIDGES = 24;
   FORMS.forEach((f) => {
     const lo = (k) => Math.min(...f.pts.map((p) => p[k])), hi = (k) => Math.max(...f.pts.map((p) => p[k]));
     const mx = (lo(0) + hi(0)) / 2, my = (lo(1) + hi(1)) / 2;
@@ -54,19 +54,30 @@
 
   const fs = `${gl.getExtension("OES_standard_derivatives") ? "#extension GL_OES_standard_derivatives : enable\n#define AA clamp(length(vec2(dFdx(d), dFdy(d))), .2 / r, 1.5 / r)" : "#define AA (1. / r)"}
     precision highp float;
-    uniform vec2 res; uniform float r; uniform vec4 t[${N}]; uniform vec3 col[${N}]; uniform vec3 bg, dot; uniform vec3 mouse; uniform float k;
+    uniform vec2 res; uniform float r; uniform vec4 t[${N}]; uniform vec3 col[${N}]; uniform vec3 bg, ball; uniform vec3 mouse; uniform float k, soft, over;
+    uniform vec4 ba[${BRIDGES}], bb[${BRIDGES}]; uniform float bn; // colls: (x, y, radi, arc) i (x, y, radi, mig gruix)
     float side(vec2 p, vec2 a, vec2 b){ vec2 e = b - a, q = p - a; return e.y * q.x - e.x * q.y; } // > 0: fora
     bool tri(vec2 p, vec2 a, vec2 b, vec2 c){ float x = side(p, a, b), y = side(p, b, c), z = side(p, c, a); return (x >= 0. && y >= 0. && z >= 0.) || (x <= 0. && y <= 0. && z <= 0.); }
     float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * h * k / 6.; }
     ${FORMS.map(shapeFn).join("\n")}
-    float wt(float e){ return exp(-clamp(e * 3.3 / k, -9., 60.)); }
+    float wt(float e){ return exp(-clamp(e * 3.3 / soft, -30., 60.)); }
     vec2 loc(vec2 p, vec4 t){ vec2 q = (p - t.xy) / r; return vec2(q.x * t.z + q.y * t.w, q.y * t.z - q.x * t.w); }
     void main(){
       vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
       float d = 1e4, w = 0., e, m; vec3 c = vec3(0.);
       ${FORMS.map((_, i) => `e = s${i}(loc(p, t[${i}])) / length(t[${i}].zw); m = wt(e); c += col[${i}] * m; w += m; d = smin(d, e, k);`).join("\n      ")}
-      if (mouse.z > 0.) { e = length(p - mouse.xy) / r - mouse.z; m = wt(e); c += dot * m; w += m; d = smin(d, e, min(k, 1.6)); }
-      gl_FragColor = vec4(mix(c / max(w, 1e-36), bg, smoothstep(-.75, .75, d / AA)), 1.);
+      float top = 0.; if (mouse.z > 0.) { e = length(p - mouse.xy) / r - mouse.z; if (over > .5) top = 1. - smoothstep(-.75, .75, e * r); else { m = wt(e); c += ball * m; w += m; d = smin(d, e, k); } }
+      c /= max(w, 1e-36);
+      for (int i = 0; i < ${BRIDGES}; i++) {
+        if (float(i) >= bn) break;
+        vec4 A = ba[i], B = bb[i]; vec2 x = B.xy - A.xy, q = p - A.xy; float D = length(x); x /= D;
+        q = vec2(dot(q, x), abs(x.x * q.y - x.y * q.x));
+        float m0 = min(A.z, B.z); if (q.x < 0. || q.x > D || q.y > m0 * 1.5) continue;
+        float ff = D / 2. + (A.z - B.z) * (A.z + B.z + 2. * A.w) / (2. * D); vec2 F = vec2(ff, A.w + B.w);
+        if (tri(q, vec2(0.), vec2(D, 0.), F)) d = min(d, (A.w - length(q - F)) / r);
+      }
+      gl_FragColor = vec4(mix(c, bg, smoothstep(-.75, .75, d / AA)), 1.);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, ball, top);
     }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
@@ -78,10 +89,9 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, "p");
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ["res", "r", "t", "col", "bg", "dot", "mouse", "k"].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+  const U = {}; ["res", "r", "t", "col", "bg", "ball", "mouse", "k", "ba", "bb", "bn", "soft", "over"].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
   const css = getComputedStyle(root);
   const rgb = (name) => { const h = css.getPropertyValue(name).trim(); return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
-  gl.uniform3fv(U.dot, rgb("--sand"));
 
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -234,21 +244,21 @@
     return { x: b.left - o.left + b.width / 2, y: b.top - o.top + b.height / 2, a: Math.sin(t * .5 + i) * .07, s: Math.min(b.width / f.w, b.height / f.h * (f.h > 3 ? 1.2 : 1)) / R };
   };
 
-  // Cada escena: interval en què es manté, posicions, fons, colors propis i k: a quina distància (en radis) comencen a fondre's.
-  // k ha de ser petita: si és gran, les formes es deformen abans de tocar-se i perden la rodonesa
+  // Cada escena: interval en què es manté, posicions, fons, colors propis i f: a quina distància s'uneixen
+  // dues formes (3.1 = com els cercles de la marca; 2 = només quan es toquen)
   const SCENES = [
-    { a: -1, b: .4, pose: pile.pose, col: { 7: "--bg" }, k: .18 },
+    { a: -1, b: .4, pose: pile.pose, col: { 7: "--bg" }, f: 2.12 },
     { a: .9, b: 1.7, pose: around(PATI, true, 1.5), orbit: 2, bg: "--bg" },
-    { a: 2.35, b: 5, pose: court, bg: "--bg", k: .22 },
+    { a: 2.35, b: 5, pose: court, bg: "--bg", f: 2.7, soft: .25 },
     { a: 5.6, b: 6.3, pose: free(QUOTE), orbit: 1, col: { 7: "--bg" } },
     { a: 6.9, b: 10.1, pose: ring, orbit: 1, bg: "--bg" },
-    { a: 10.65, b: 11.45, pose: kit(1, 5, [0, -.22, 1.57, .5], 11), bg: "--olive", col: { 1: "--clay", 4: "--taupe", 5: "--bg" }, k: .3 },
-    { a: 11.95, b: 12.75, pose: kit(2, 7, [1.62, -.9, 0, .62], 12.3), bg: "--clay", col: { 2: "--olive", 7: "--bg", 0: "--wine" }, k: .3 },
-    { a: 13.25, b: 14.05, pose: kit(3, 4, [2.28, -3.52, -1.1, .5], 13.6), bg: "--sand", col: { 5: "--wine" }, k: .3 },
-    { a: 14.65, b: 15.85, pose: list, bg: "--bg", k: .12 },
+    { a: 10.65, b: 11.45, pose: kit(1, 5, [0, -.22, 1.57, .5], 11), bg: "--olive", col: { 1: "--clay", 4: "--taupe", 5: "--bg" }, soft: 2 },
+    { a: 11.95, b: 12.75, pose: kit(2, 7, [1.62, -.9, 0, .62], 12.3), bg: "--clay", col: { 2: "--olive", 7: "--bg", 0: "--wine" }, soft: 2 },
+    { a: 13.25, b: 14.05, pose: kit(3, 4, [2.28, -3.52, -1.1, .5], 13.6), bg: "--sand", col: { 5: "--wine" }, soft: 2 },
+    { a: 14.65, b: 15.85, pose: list, bg: "--bg", k: .05, f: 2 },
     { a: 16.45, b: 99, pose: around(END, true, 1.2), bg: "--wine", col: { 6: "--bg", 7: "--beige" } },
   ];
-  SCENES.forEach((s) => { s.bg = rgb(s.bg || "--beige"); s.colors = FORMS.map((f, i) => rgb((s.col && s.col[i]) || f.color)); s.k = s.k || .22; });
+  SCENES.forEach((s) => { s.bg = rgb(s.bg || "--beige"); s.colors = FORMS.map((f, i) => rgb((s.col && s.col[i]) || f.color)); s.k = s.k || .1; s.f = s.f || 3.1; s.soft = s.soft || .9; });
 
   /* ---- Indicador de fase: [comença, on porta el clic] ---- */
   const PHASES = [[-1, 0], [.7, 1.25], [6.7, 7.2], [10.45, 11.05], [14.4, 15.2], [16.3, 17.2]];
@@ -271,6 +281,31 @@
       if (n.n) n.n.textContent = fmt(+n.n.dataset.n * ease((p - L.from + .1) / .42));
     });
   });
+  /* ---- Fusió: quan dos cercles de formes diferents s'acosten, els uneix un coll d'arcs còncaus,
+     com els de les formes de la marca. Els cercles no es deformen mai. ---- */
+  const BA = new Float32Array(BRIDGES * 4), BB = new Float32Array(BRIDGES * 4);
+  const SAND = rgb("--sand"), ROSE = rgb("--rose");
+  const bridges = (Q, f) => {
+    const C0 = [], out = [];
+    Q.forEach((q, i) => { const c = Math.cos(q.a) * q.s * R, n = Math.sin(q.a) * q.s * R; FORMS[i].pts.forEach((p) => C0.push({ i, x: q.x + p[0] * c - p[1] * n, y: q.y + p[0] * n + p[1] * c, r: q.s * R })); });
+    if (mouse.r > .03) C0.push({ i: -1, x: mouse.x, y: mouse.y, r: mouse.r * .7 * R });
+    for (let a = 0; a < C0.length; a++) for (let b = a + 1; b < C0.length; b++) {
+      const A = C0[a], B = C0[b]; if (A.i === B.i) continue;
+      const fr = f * clamp(2.6 - Math.max(A.r, B.r) / Math.min(A.r, B.r)); if (fr < .01) continue; // amb el cercle gegant no es fonen
+      const D = Math.hypot(B.x - A.x, B.y - A.y), lo = Math.min(A.r, B.r), u = (D - A.r - B.r + 2 * lo) / (fr * lo);
+      if (u >= 1 || u <= 0 || D < Math.abs(A.r - B.r) + lo * .1) continue;
+      const m = lo * Math.sqrt(1 - u * u); if (m > lo * .97) continue;
+      // Arc tangent als dos cercles que deixa un coll de gruix 2m
+      const g = (A.r - B.r) / D, h = D / 2 + g * (A.r + B.r) / 2, l = 2 * h * g - 2 * (A.r - m), z = h * h + m * m - A.r * A.r;
+      let q; if (Math.abs(g) < 1e-3) q = -z / l; else { const e = l * l - 4 * g * g * z; if (e < 0) continue; q = (-l - Math.sqrt(e)) / (2 * g * g); }
+      if (q > 0) out.push({ A, B, m, q, w: m / lo });
+    }
+    out.sort((a, b) => b.w - a.w); out.length = Math.min(out.length, BRIDGES); out.reverse();
+    out.forEach((o, n) => { BA.set([o.A.x * dpr, o.A.y * dpr, o.A.r * dpr, o.q * dpr], n * 4); BB.set([o.B.x * dpr, o.B.y * dpr, o.B.r * dpr, o.m * dpr], n * 4); });
+    gl.uniform4fv(U.ba, BA); gl.uniform4fv(U.bb, BB); gl.uniform1f(U.bn, out.length);
+  };
+
+  const QS = [];
   const draw = (p, t, dt) => {
     text(p);
     let j = SCENES.findIndex((s) => p <= s.b); if (j < 0) j = SCENES.length - 1;
@@ -290,6 +325,7 @@
         }
         q = { x, y, a: o.a + turn * e, s: Math.exp(mix(Math.log(o.s), Math.log(q.s), e)) };
       }
+      QS[i] = q;
       T.set([q.x * dpr, q.y * dpr, Math.cos(q.a) / q.s, Math.sin(q.a) / q.s], i * 4);
       for (let h = 0; h < 3; h++) C[i * 3 + h] = mix(A.colors[i][h], B.colors[i][h], v);
     }
@@ -303,8 +339,12 @@
     story.style.backgroundColor = `rgb(${bg.map((c) => Math.round(c * 255))})`;
     const m = 1 - Math.exp(-4 * dt), g = 1 - Math.exp(-3 * dt);
     mouse.x += (mouse.tx - mouse.x) * m; mouse.y += (mouse.ty - mouse.y) * m; mouse.r += (mouse.on - mouse.r) * g;
+    bridges(QS, mix(A.f, B.f, v));
     gl.uniform4fv(U.t, T); gl.uniform3fv(U.col, C); gl.uniform3fv(U.bg, bg); gl.uniform1f(U.k, mix(A.k, B.k, v));
     if (steps) steps.style.setProperty("--halo", p > 2.15 && p < 5.3 && courtR > W / 2 - 24 ? "var(--wine)" : story.style.backgroundColor);
+    gl.uniform1f(U.soft, mix(A.soft, B.soft, v));
+    // Sobre el cercle gegant la bola del cursor passa per damunt, sencera, i en rosa perquè el text es llegeixi
+    const big = clamp(QS[BALL].s - 1.6); gl.uniform1f(U.over, big > 0 ? 1 : 0); gl.uniform3fv(U.ball, SAND.map((c, h) => mix(c, ROSE[h], big)));
     gl.uniform3f(U.mouse, mouse.x * dpr, mouse.y * dpr, mouse.r > .03 ? mouse.r * .7 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -352,18 +392,19 @@
     clearTimeout(closing); closing = 0;
     if (header.classList.contains("is-open") === open || !wideNav.matches) return;
     header.classList.toggle("is-open", open);
-    anims.forEach((a) => { a.playbackRate = open ? 1 : -1.25; a.play(); });
+    anims.forEach((a) => { a.playbackRate = open ? 1 : -1; /* se'n va igual que ha vingut, a l'inrevés */ a.play(); });
   };
   const buildMenu = () => {
     anims.forEach((a) => a.cancel()); anims = []; header.classList.remove("is-open");
     if (!wideNav.matches) return;
-    const o = { duration: 900, fill: "both" }, soft = "cubic-bezier(.3, 0, .2, 1)";
+    const o = { duration: 1300, fill: "both" }, soft = "cubic-bezier(.3, 0, .2, 1)";
     anims = [nav.animate([
       { clipPath: "inset(26px calc(50% - 5px) round 31px)", opacity: 0, easing: soft },
       { opacity: 1, offset: .08 },
-      { clipPath: "inset(0px calc(50% - 31px) round 31px)", offset: .34, easing: soft }, // rodona
-      { clipPath: "inset(0px calc(0% + 0px) round 31px)", opacity: 1 }, // barra
-    ], o), ...[...nav.children].map((c) => c.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], o))];
+      { clipPath: "inset(0px calc(50% - 31px) round 31px)", offset: .27, easing: soft }, // rodona
+      { clipPath: "inset(0px calc(0% + 0px) round 31px)", opacity: 1, offset: .76 }, // barra
+      { clipPath: "inset(0px calc(0% + 0px) round 31px)", opacity: 1 },
+    ], o), ...[...nav.children].map((c) => c.animate([{ opacity: 0 }, { opacity: 0, offset: .76 }, { opacity: 1 }], o))];
     anims.forEach((a) => { a.pause(); a.currentTime = 0; });
   };
   buildMenu(); wideNav.addEventListener("change", buildMenu);
