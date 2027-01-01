@@ -161,6 +161,12 @@ a.chip-soft:hover { background: var(--wine); color: #fff; }
 .question p { color: #fff; margin: 0 0 18px; }
 .question p:last-child { margin: 0; }
 
+.question a, .big-quote a { text-decoration: underline; text-underline-offset: 3px; }
+.big-quote { margin: 0 auto; max-width: 820px; text-align: center; }
+.big-quote blockquote { margin: 0 0 18px; font-family: var(--font-display); font-weight: 300; font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.15; letter-spacing: -.025em; }
+.big-quote figcaption { color: var(--muted); }
+.split { scroll-margin-top: 110px; }
+
 /* ---------- Kits destacats (targetes grans) ---------- */
 .projects { display: grid; gap: 28px; }
 .project { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border: 7px solid var(--bg); border-radius: calc(var(--radius) * 1.2); background: linear-gradient(140deg, rgba(255,255,255,.28), rgba(255,255,255,0) 60%) var(--tone); overflow: hidden; }
@@ -235,7 +241,7 @@ a.chip-soft:hover { background: var(--wine); color: #fff; }
 
 /* ---------- Peu ---------- */
 .site-footer { --ink: var(--beige); --muted: var(--sand); --line: rgba(229, 211, 189, .25); background: var(--wine); color: var(--beige); padding: 80px 0 30px; margin-top: clamp(80px, 10vw, 140px); }
-.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
 .footer-grid h4 { font-family: var(--font-body); font-size: .78rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
 .footer-grid ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .footer-grid ul a { display: inline-block; transition: transform .4s var(--ease); }
@@ -381,7 +387,7 @@ a.chip-soft:hover { background: var(--wine); color: #fff; }
   .values, .team { grid-template-columns: repeat(2, 1fr); }
   .card-row { grid-auto-columns: calc((100% - 24px) / 2); }
   .card-grid { grid-template-columns: repeat(2, 1fr); }
-  .footer-grid { grid-template-columns: 1fr 1fr 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-grid > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) {
@@ -474,3 +480,5 @@ html:not(.js) .pill-nav a[aria-current] { background: #fff; }
 }
 @media (max-width: 640px) {
 }
+
+.section-head h2, .section-head p, .question h2, .page-card .lead, .big-quote blockquote { text-wrap: balance; }
