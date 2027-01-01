@@ -482,3 +482,15 @@ html:not(.js) .pill-nav a[aria-current] { background: #fff; }
 }
 
 .section-head h2, .section-head p, .question h2, .page-card .lead, .big-quote blockquote { text-wrap: balance; }
+
+/* =========================================================
+   PORTADA (index.html): pantalla completa amb fons líquid (landing.js)
+   ========================================================= */
+.landing-page { background: var(--wine); overflow: hidden; }
+.landing { position: relative; height: 100vh; height: 100dvh; min-height: 300px; display: grid; place-items: center; overflow: hidden; }
+.landing-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.landing-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 4vh, 44px); }
+.landing-logo { margin: 0; width: min(52vw, 100vh); color: var(--sand); }
+@media (orientation: portrait) { .landing-logo { width: 70vw; } }
+.landing-logo .logo-svg { width: 100%; height: auto; }
+.landing-page .cursor { display: none; }

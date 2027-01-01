@@ -3,7 +3,8 @@
 Web amb la identitat visual de Pinyol (HTML, CSS i JavaScript, sense dependències) publicada amb GitHub Pages: https://yue3011.github.io/Pinyol/
 
 ## Pàgines
-- `index.html` · Inici (`inici.html` hi redirigeix)
+- `index.html` · Portada a pantalla completa (fons animat a `assets/js/landing.js`)
+- `inici.html` · Inici
 - `sobre-nosaltres.html` · Sobre nosaltres
 - `els-nostres-kits.html` · Els nostres kits
 - `demana-informacio.html` · Demana informació
