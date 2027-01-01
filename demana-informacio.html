@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pinyol · Demana informació</title>
-  <meta name="description" content="Pinyol · Lorem ipsum dolor sit amet.">
+  <meta name="description" content="Demana informació sobre Pinyol per a la teva escola.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#64182B">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=4">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
 </head>
 <body>
   <div class="progress" aria-hidden="true"></div>
@@ -37,7 +37,7 @@
         <div class="page-card">
           <p class="hero-eyebrow" data-reveal>Pinyol</p>
           <h1 data-split>Demana informació</h1>
-          <p class="lead" data-reveal style="--d:.3s">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Et respondrem al més aviat possible.</p>
+          <p class="lead" data-reveal style="--d:.3s">Explica'ns com és el teu pati i pensem junts com hi pot encaixar Pinyol.</p>
         </div>
       </div>
     </section>
@@ -49,18 +49,17 @@
               <div class="field"><input id="f-name" name="nom" type="text" placeholder=" " required><label for="f-name">Nom i cognoms *</label></div>
               <div class="field"><input id="f-email" name="email" type="email" placeholder=" " required><label for="f-email">Correu electrònic *</label></div>
               <div class="field"><input id="f-phone" name="telefon" type="tel" placeholder=" "><label for="f-phone">Telèfon</label></div>
-              <div class="field"><select id="f-kit" name="kit"><option>Encara no ho sé</option><option>Kit Lorem</option><option>Kit Ipsum</option><option>Kit Dolor</option><option>Kit Sit Amet</option><option>Kit Tempor</option><option>Kit Magna</option><option>Kit Aliqua</option><option>Kit Veniam</option><option>Kit Nostrud</option></select><label for="f-kit">Quin kit t'interessa?</label></div>
+              <div class="field"><select id="f-kit" name="kit"><option>Encara no ho sé</option><option>Motor i cooperatiu</option><option>Entorn i cultura</option><option>Creativitat</option></select><label for="f-kit">Quin kit t'interessa?</label></div>
               <div class="full group">
-                <span class="group-label">Per a què el vols?</span>
+                <span class="group-label">Des d'on ens escrius?</span>
                 <div class="radio-chips">
-                  <input type="radio" name="motiu" id="m1" value="lorem" checked><label for="m1">Lorem ipsum</label>
-                  <input type="radio" name="motiu" id="m2" value="dolor"><label for="m2">Dolor sit</label>
-                  <input type="radio" name="motiu" id="m3" value="amet"><label for="m3">Amet elit</label>
+                  <input type="radio" name="motiu" id="m1" value="Escola" checked><label for="m1">Escola</label>
+                  <input type="radio" name="motiu" id="m2" value="AFA o família"><label for="m2">AFA o família</label>
+                  <input type="radio" name="motiu" id="m3" value="Administració"><label for="m3">Administració</label>
                   <input type="radio" name="motiu" id="m4" value="altres"><label for="m4">Altres</label>
                 </div>
               </div>
               <div class="field full"><textarea id="f-msg" name="missatge" placeholder=" " required></textarea><label for="f-msg">Explica'ns què necessites *</label></div>
-              <label class="check full"><input type="checkbox" required> He llegit i accepto la política de privacitat.</label>
               <div class="form-actions full">
                 <small>* Camps obligatoris</small>
                 <button class="btn" type="submit">Envia la sol·licitud <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -69,16 +68,15 @@
           </form>
           <div class="form-success" aria-live="polite">
             <div class="check-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <h2>Gràcies, missatge enviat.</h2>
-            <p>Lorem ipsum dolor sit amet, et respondrem molt aviat.</p>
+            <h2>Gairebé a punt!</h2>
+            <p>Aquest formulari encara és de prova i no ens ha arribat el teu missatge. Torna aviat!</p>
             <button class="btn btn--outline" data-reset>Envia'n un altre</button>
           </div>
         </div>
         <aside class="info" data-stagger=".1">
-          <div class="info-item"><h3>Correu</h3><p>hola@pinyol.cat</p></div>
-          <div class="info-item"><h3>Telèfon</h3><p>+34 000 000 000</p></div>
-          <div class="info-item"><h3>Adreça</h3><p>Carrer Lorem, 00<br>00000 Ciutat</p></div>
-          <div class="info-item"><h3>Horari</h3><p>Dl – Dv · 9 h – 18 h</p></div>
+          <div class="info-item"><h3>A qui ens adrecem</h3><p>Escoles públiques, concertades i privades</p></div>
+          <div class="info-item"><h3>Etapa</h3><p>Primària, de 6 a 12 anys</p></div>
+          <div class="info-item"><h3>Servei</h3><p>Subscripció amb rotació trimestral</p></div>
         </aside>
       </div>
     </section>
@@ -88,9 +86,9 @@
         <div class="section-head">
           <span class="label" data-reveal>Preguntes freqüents</span>
           <h2 data-split>Tens dubtes?</h2>
-          <p data-reveal>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+          <p data-reveal>Aquí en resolem uns quants.</p>
         </div>
-        <div class="faq" data-stagger=".08"><div class="faq-item"><button class="faq-q" aria-expanded="false">Lorem ipsum dolor sit amet?<span class="plus"></span></button><div class="faq-a"><div><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Consectetur adipiscing elit?<span class="plus"></span></button><div class="faq-a"><div><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Sed do eiusmod tempor incididunt?<span class="plus"></span></button><div class="faq-a"><div><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Ut labore et dolore magna aliqua?<span class="plus"></span></button><div class="faq-a"><div><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p></div></div></div></div>
+        <div class="faq" data-stagger=".08"><div class="faq-item"><button class="faq-q" aria-expanded="false">A qui s'adreça Pinyol?<span class="plus"></span></button><div class="faq-a"><div><p>A escoles de primària, públiques, concertades o privades, que volen un pati amb més maneres de jugar.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Com funciona la subscripció?<span class="plus"></span></button><div class="faq-a"><div><p>És un sistema circular: les joguines arriben a l'escola, roten cada trimestre i es recullen perquè continuïn el seu camí.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Cal seguir instruccions per jugar?<span class="plus"></span></button><div class="faq-a"><div><p>No! No volem regles tancades. Donem les peces i els infants imaginen els seus propis jocs.</p></div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Ens acompanyareu durant el procés?<span class="plus"></span></button><div class="faq-a"><div><p>Sí. Som amb tu en cada pas, des de la contractació fins a la recollida de les joguines.</p></div></div></div></div>
       </div>
     </section>
   </main>
@@ -99,8 +97,8 @@
     <div class="container">
       <div class="footer-grid">
         <div data-reveal>
-          <p style="color:var(--ink);font-size:1.15rem;max-width:340px">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.</p>
-          <a class="link-arrow" href="demana-informacio.html"><span>hola@pinyol.cat</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <p style="color:var(--ink);font-size:1.15rem;max-width:340px">Joguines amb sentit per a patis on tothom hi càpiga.</p>
+          <a class="link-arrow" href="demana-informacio.html"><span>Parlem del teu pati</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
         <div data-reveal style="--d:.08s">
           <h4>Menú</h4>
@@ -112,30 +110,22 @@
           </ul>
         </div>
         <div data-reveal style="--d:.16s">
-          <h4>Informació</h4>
+          <h4>Kits</h4>
           <ul>
-            <li><a href="#">Lorem ipsum</a></li>
-            <li><a href="#">Dolor sit amet</a></li>
-            <li><a href="#">Política de privacitat</a></li>
-          </ul>
-        </div>
-        <div data-reveal style="--d:.24s">
-          <h4>Xarxes</h4>
-          <ul>
-            <li><a href="#">Instagram</a></li>
-            <li><a href="#">TikTok</a></li>
-            <li><a href="#">Pinterest</a></li>
+            <li><a href="els-nostres-kits.html#motor">Motor i cooperatiu</a></li>
+            <li><a href="els-nostres-kits.html#entorn">Entorn i cultura</a></li>
+            <li><a href="els-nostres-kits.html#creativitat">Creativitat</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-word" data-logo aria-hidden="true"><svg class="logo-svg" viewBox="76 70 1838 684" aria-hidden="true"><g style="--i:0"><path d="M116 437V712M116 437a140 154 0 1 1 280 0a140 154 0 1 1-280 0Z"/></g><g style="--i:1"><path class="bead" d="M492.5 335.6A51 51 0 1 1 563.5 335.6A51 51 0 0 0 563.5 408.9A51 51 0 0 1 563.5 482.1A51 51 0 0 0 563.5 555.4A51 51 0 1 1 492.5 555.4A51 51 0 0 0 492.5 482.1A51 51 0 0 1 492.5 408.9A51 51 0 0 0 492.5 335.6Z"/></g><g style="--i:2"><path d="M699 592V405C699 322 745 283 827 283S953 322 953 405V592"/></g><g style="--i:3"><path d="M1071 283L1198 548M1333 283L1141 710"/></g><g style="--i:4"><path d="M1546 586C1478 565 1434 510 1434 437a148 154 0 1 1 296 0C1730 510 1690 565 1622 586"/></g><g style="--i:5"><path d="M1873 112V592"/></g></svg></div>
       <div class="footer-bottom">
         <span>© <span data-year>2026</span> Pinyol. Tots els drets reservats.</span>
-        <span>Lorem ipsum dolor sit amet</span>
+        <span>Joguines per aprendre i compartir</span>
       </div>
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=4"></script>
+  <script src="assets/js/main.js?v=5"></script>
 </body>
 </html>

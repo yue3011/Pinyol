@@ -17,4 +17,4 @@ Web amb la identitat visual de Pinyol (HTML, CSS i JavaScript, sense dependènci
 - **Foto de la portada:** deseu-la a `assets/img/portada.jpg` i canvieu `--hero-photo` a `style.css`.
 - **Formulari:** ara només mostra un missatge de "gràcies". Per rebre els missatges al correu, connecta'l a un servei com Formspree (vegeu el `TODO` a `main.js`).
 
-Els textos són *lorem ipsum* de mostra.
+Els textos surten de les presentacions del projecte. El formulari i el butlletí encara no envien res.

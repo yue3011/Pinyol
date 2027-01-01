@@ -155,7 +155,7 @@
     const note = f.parentElement.querySelector(".form-note");
     const input = $("input[type=email]", f);
     if (!input.value || !input.checkValidity()) { input.focus(); if (note) note.textContent = "Escriu un correu vàlid, si us plau."; return; }
-    if (note) note.textContent = "Gràcies! T'has subscrit correctament.";
+    if (note) note.textContent = "Encara ho estem preparant: de moment no hem desat el teu correu.";
     f.reset();
   }));
 
