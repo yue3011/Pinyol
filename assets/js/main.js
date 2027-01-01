@@ -6,7 +6,7 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
-  /* ---- Transició entre pàgines (cortina negra) ---- */
+  /* ---- Transició entre pàgines (cortina granat) ---- */
   const curtain = document.createElement("div");
   curtain.className = "curtain";
   document.body.appendChild(curtain);
@@ -74,7 +74,6 @@
     walk(el);
   };
   $$("[data-split]").forEach((el) => { splitText(el, false); el.classList.add("split-words"); });
-  $$("[data-letters]").forEach((el) => splitText(el, true));
 
   /* ---- Aparicions en fer scroll ---- */
   $$("[data-stagger]").forEach((group) => {
@@ -84,7 +83,7 @@
       c.style.setProperty("--d", `${(i * step).toFixed(2)}s`);
     });
   });
-  const targets = $$("[data-reveal], [data-reveal-img], [data-split], [data-count], [data-letters]");
+  const targets = $$("[data-reveal], [data-reveal-img], [data-split], [data-count], [data-logo]");
   if ("IntersectionObserver" in window && !reduce) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -238,7 +237,7 @@
     if (home) { moveTo(home); document.fonts?.ready.then(() => moveTo(home)); addEventListener("resize", () => moveTo(locked || home)); }
   });
 
-  /* ---- Portada: obre els forats de la capa clara en carregar ---- */
+  /* ---- Portada: fa aparèixer les formes en carregar ---- */
   const landing = $(".landing");
   if (landing) requestAnimationFrame(() => requestAnimationFrame(() => landing.classList.add("is-ready")));
 

@@ -1,6 +1,6 @@
 # Pinyol · web
 
-Plantilla bàsica en blanc i negre (HTML, CSS i JavaScript, sense dependències) publicada amb GitHub Pages: https://yue3011.github.io/Pinyol/
+Web amb la identitat visual de Pinyol (HTML, CSS i JavaScript, sense dependències) publicada amb GitHub Pages: https://yue3011.github.io/Pinyol/
 
 ## Pàgines
 - `index.html` · Portada (només el logo)
@@ -11,8 +11,10 @@ Plantilla bàsica en blanc i negre (HTML, CSS i JavaScript, sense dependències)
 
 ## On canviar coses
 - **Colors i fonts:** a dalt de tot de `assets/css/style.css` (variables `:root`).
+- **Logo:** `assets/img/logo-pinyol.svg` (redibuixat a partir d'una captura; a les pàgines va en línia per poder-lo animar).
+- **Formes:** classes `tone-*` (parelles de color) i `.forma` a `style.css`.
 - **Animacions i interaccions:** `assets/js/main.js`.
-- **Imatges:** les caixes grises (`<div class="ph" ...>`) marquen on aniran les fotos. Per posar-ne una, afegeix dins la caixa `<img src="assets/img/foto.jpg" alt="..." style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`.
+- **Imatges:** les caixes de color amb una forma (`<div class="ph" ...>`) marquen on aniran les fotos. Per posar-ne una, afegeix dins la caixa `<img src="assets/img/foto.jpg" alt="..." style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`.
 - **Formulari:** ara només mostra un missatge de "gràcies". Per rebre els missatges al correu, connecta'l a un servei com Formspree (vegeu el `TODO` a `main.js`).
 
 Els textos són *lorem ipsum* de mostra.
