@@ -108,7 +108,7 @@
   const LAND = layers[0], PATI = layer(1), QUOTE = layer(6), END = layers[layers.length - 1];
   const mouse = { x: 0, y: 0, tx: 0, ty: 0, r: 0, on: 0 };
   const slots = []; story.querySelectorAll("[data-slot]").forEach((s) => (slots[+s.dataset.slot] = s));
-  const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".");
+  const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, root.lang === "en" ? "," : ".");
 
   /* ---- Mides ---- */
   const UNIT = 1.05, END_AT = 17.3; // pantalles de scroll per unitat de temps i final del recorregut
@@ -132,19 +132,32 @@
   /* ---- Posicions de les formes a cada escena: { x, y, a (gir), s (mida) } ---- */
   const soft = (x) => { const q = R * .5; return q * Math.log(1 + Math.exp(Math.min(x / q, 50))); }; // empeny sense cops
   const FLIP = { top: "bottom", bottom: "top", left: "right", right: "left" };
+  // Límits d'una forma girada, en radis, comptant-hi els cercles sencers
+  const bounds = (i, a) => { const c = Math.cos(a), n = Math.sin(a), xs = FORMS[i].pts.map((p) => p[0] * c - p[1] * n), ys = FORMS[i].pts.map((p) => p[0] * n + p[1] * c); return { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, y0: Math.min(...ys) - 1, y1: Math.max(...ys) + 1 }; };
+  const whole = (i, q, u = 1) => { // la torna a dins de la pantalla, sencera
+    const b = bounds(i, q.a), k = q.s * R, m = R * .25;
+    return { ...q, x: mix(q.x, clamp(q.x, m - b.x0 * k, W - m - b.x1 * k), u), y: mix(q.y, clamp(q.y, m - b.y0 * k, H - m - b.y1 * k), u) };
+  };
   const around = (l, flip, ball = 1) => (i, t) => {
-    let [hx, hy, edge] = FORMS[i][key]; const box = l.box, s = i === BALL ? ball : 1;
+    let [hx, hy, edge] = FORMS[i][key]; const box = l.box;
     if (flip) { hx = 1 - hx; hy = 1 - hy; edge = FLIP[edge]; }
-    const a = Math.sin(t * .13 + i * 1.9) * .32 + (flip ? .5 : 0), c = Math.cos(a), n = Math.sin(a);
-    const along = (Math.sin(t * .21 + i * 2.4) + Math.sin(t * .137 + i * 4.1) * .6) * R * 1.35, across = Math.sin(t * .17 + i * 1.3) * R * .7;
-    const vert = edge === "left" || edge === "right";
-    let x = hx * W + (vert ? across : along), y = hy * H + (vert ? along : across);
-    const xs = FORMS[i].pts.map((p) => (p[0] * c - p[1] * n) * s), ys = FORMS[i].pts.map((p) => (p[0] * n + p[1] * c) * s);
-    if (edge === "top") y -= soft(y + Math.max(...ys) * R - box.top);
-    if (edge === "bottom") y += soft(box.bottom - y - Math.min(...ys) * R);
-    if (edge === "left") x -= soft(x + Math.max(...xs) * R - box.left);
-    if (edge === "right") x += soft(box.right - x - Math.min(...xs) * R);
-    return { x, y, a, s };
+    const a = Math.sin(t * .13 + i * 1.9) * .32 + (flip ? .5 : 0), along = (Math.sin(t * .21 + i * 2.4) + Math.sin(t * .137 + i * 4.1) * .6) * R * 1.35, across = Math.sin(t * .17 + i * 1.3);
+    const vert = edge === "left" || edge === "right", b = bounds(i, a), m = R * .35;
+    // L'espai entre el text i la vora: la forma s'hi encongeix si cal i hi cap sempre sencera
+    const [g0, g1] = edge === "top" ? [0, box.top + R] : edge === "bottom" ? [box.bottom - R, H] : edge === "left" ? [0, box.left + R] : [box.right - R, W];
+    const lo = vert ? b.x0 : b.y0, hi = vert ? b.x1 : b.y1, ext = (hi - lo) * R, s = Math.max(.25, Math.min(i === BALL ? ball : 1, (g1 - g0 - 2 * m) / ext));
+    const slack = Math.max(0, (g1 - g0 - 2 * m - ext * s) / 2);
+    const inside = (v, n, x, size) => Math.min(size - m - x * s * R, Math.max(m - n * s * R, v));
+    let x, y;
+    if (key === "wide") { // de costat a costat de la vora, i centrada a l'espai lliure
+      const c = (g0 + g1) / 2 - (lo + hi) / 2 * s * R + across * Math.min(slack, R * .7);
+      x = vert ? c : hx * W + along; y = vert ? hy * H + along : c;
+    } else {
+      x = hx * W + (vert ? across * R * .7 : along); y = hy * H + (vert ? along : across * R * .7);
+      if (edge === "top") y -= soft(y + b.y1 * s * R - box.top);
+      if (edge === "bottom") y += soft(box.bottom - y - b.y0 * s * R);
+    }
+    return { x: inside(x, b.x0, b.x1, W), y: inside(y, b.y0, b.y1, H), a, s };
   };
   const away = (i) => { const g = i / N * 6.283 + .5, d = Math.hypot(W, H) / 2 + R * 6; return { x: W / 2 + Math.cos(g) * d, y: H / 2 + Math.sin(g) * d, a: g, s: 1 }; };
   /* ---- Portada: les formes cauen i s'apilen com joguines ----
@@ -152,28 +165,39 @@
   const pile = (() => {
     const START = [[.72, 3], [.27, 1], [.46, 4], [.9, 2], [.66, 0], [.9, 5], [.14, 2.4], [.76, 7]]; // x i ordre de caiguda
     const count = FORMS.reduce((n, f) => n + f.pts.length, 0);
-    let r, bodies = [], all = [], acc = 0, hop = 0;
+    let r, bodies = [], all = [], acc = 0, hop = 0, held = null; // held: la forma que tens agafada
+    const mass = (b) => b.c.length * (held && held.c.b === b ? 6 : 1);
     const step = () => {
       const g = r * .011;
       for (const c of all) {
         const vx = (c.x - c.px) * .996, vy = (c.y - c.py) * .996;
         c.px = c.x; c.py = c.y; c.x += vx; c.y += vy + g;
       }
+      if (held) { // la mà va cap al ratolí, sense salts
+        const dx = held.tx - held.x, dy = held.ty - held.y, d = Math.hypot(dx, dy) || 1, h = Math.min(1, r * .3 / d) * .5;
+        held.x += dx * h; held.y += dy * h;
+      }
       for (let n = 0; n < 8; n++) {
         for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
           const a = all[i], b = all[j]; if (a.b === b.b) continue;
           const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, o = 2 * r - d;
           if (o <= 0) continue;
-          const ma = 1 / a.b.c.length, mb = 1 / b.b.c.length, h = o / d / (ma + mb) * .8;
+          const ma = 1 / mass(a.b), mb = 1 / mass(b.b), h = o / d / (ma + mb) * .8;
           a.x -= dx * h * ma; a.y -= dy * h * ma; b.x += dx * h * mb; b.y += dy * h * mb;
         }
         for (const c of all) {
-          if (mouse.r > .3) { // el cursor les empeny
+          if (mouse.r > .3 && !held) { // el cursor les empeny
             const dx = c.x - mouse.x, dy = c.y - mouse.y, d = Math.hypot(dx, dy) || 1, o = r + R * .7 - d;
             if (o > 0) { const h = Math.min(o, r * .12) / d; c.x += dx * h; c.y += dy * h; }
           }
           c.x = clamp(c.x, r, W - r);
           if (c.y > H - r) { c.y = H - r; c.x += (c.px - c.x) * .12; }
+        }
+        if (held) { // estira el cercle agafat; la resta de la forma el segueix i penja
+          const c = held.c, k = Math.cos(c.b.a), z = Math.sin(c.b.a);
+          const ex = held.x - (held.ox * k - held.oy * z) - c.x, ey = held.y - (held.ox * z + held.oy * k) - c.y;
+          for (const q of c.b.c) { q.x += ex * .4; q.y += ey * .4; }
+          c.x += ex * .5; c.y += ey * .5;
         }
         for (const b of bodies) {
           let x = 0, y = 0, p = 0, q = 0; const m = b.c.length;
@@ -200,15 +224,25 @@
           b.c = f.pts.map((p) => { const qx = p[0] - ox, qy = p[1] - oy, x = X + (qx * k - qy * z) * r, y = Y + (qx * z + qy * k) * r; return { b, qx, qy, x, y, px: x, py: y }; });
           b.x = X; b.y = Y; return b;
         });
-        all = bodies.flatMap((b) => b.c);
+        all = bodies.flatMap((b) => b.c); held = null;
         if (settled) for (let i = 0; i < 700; i++) step();
       },
       run(dt) {
         acc = Math.min(acc + dt, .05); while (acc > 1 / 120) { step(); acc -= 1 / 120; }
-        hop += dt; if (hop > 5) { hop = 0; this.kick([BALL, 5, 2][Math.floor(Math.random() * 3)], r * .26); } // de tant en tant, una fa un saltiró
+        hop = held ? 0 : hop + dt; if (hop > 5) { hop = 0; this.kick([BALL, 5, 2][Math.floor(Math.random() * 3)], r * .26); } // de tant en tant, una fa un saltiró
       },
       kick(i, v) { bodies[i].c.forEach((c, j) => { c.py = c.y + v * (1 + j * .12); }); },
-      tap(x, y) { bodies.forEach((b, i) => { if (b.c.some((c) => Math.hypot(c.x - x, c.y - y) < r * 1.4)) this.kick(i, r * .3); }); },
+      near(x, y, reach) { // el cercle que hi ha a sota, o el més proper
+        let best = null, min = reach; for (const c of all) { const d = Math.hypot(c.x - x, c.y - y) - r; if (d < min) { min = d; best = c; } } return best;
+      },
+      grab(x, y, reach) {
+        const c = this.near(x, y, reach); if (!c) return false;
+        let ox = x - c.x, oy = y - c.y; const d = Math.hypot(ox, oy), h = d > r * .7 ? r * .7 / d : 1, k = Math.cos(c.b.a), z = Math.sin(c.b.a); ox *= h; oy *= h;
+        held = { c, x: c.x + ox, y: c.y + oy, tx: x, ty: y, ox: ox * k + oy * z, oy: oy * k - ox * z }; return true;
+      },
+      drag(x, y) { if (held) { held.tx = clamp(x, 0, W); held.ty = clamp(y, 0, H); } },
+      drop(tap) { if (held && tap) this.kick(bodies.indexOf(held.c.b), r * .3); held = null; },
+      get held() { return !!held; },
       pose: (i) => ({ x: bodies[i].x, y: bodies[i].y, a: bodies[i].a, s: r / R }),
     };
   })();
@@ -222,11 +256,11 @@
     if (i === BALL) return { x: W / 2, y: H / 2, a: 0, s: courtR / R };
     const c = Math.atan2(H, W), spot = [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]][i], off = (i < 3 ? -1 : i > 3 ? 1 : 0) * .15;
     const g = c + off, b = Math.min(W / 2 / Math.cos(g), H / 2 / Math.sin(g)), d = mix(courtR, b, .6) + Math.sin(t * .5 + i * 2) * R * .08;
-    return { x: W / 2 + Math.cos(g) * d * spot[0], y: H / 2 + Math.sin(g) * d * spot[1], a: i * 1.3 + Math.sin(t * .3 + i) * .2, s: .36 };
+    return whole(i, { x: W / 2 + Math.cos(g) * d * spot[0], y: H / 2 + Math.sin(g) * d * spot[1], a: i * 1.3 + Math.sin(t * .3 + i) * .2, s: .36 });
   };
   const ring = (i, t, p) => {
     const g = i / N * 6.283 + (p - 6.9) * .6 + t * .05, wide = key === "wide";
-    return { x: W / 2 + Math.cos(g) * W * (wide ? .37 : .5), y: H / 2 + Math.sin(g) * H * (wide ? .385 : .37), a: g + 1.57, s: wide ? .6 : .62 };
+    return whole(i, { x: W / 2 + Math.cos(g) * W * (wide ? .37 : .5), y: H / 2 + Math.sin(g) * H * (wide ? .385 : .37), a: g + 1.57, s: wide ? .6 : .5 });
   };
   // A cada kit, una forma gran i una de petita que s'hi acosta i s'hi fon
   const kit = (main, mate, off, at) => (i, t, p) => {
@@ -236,7 +270,7 @@
     const x = W * (wide ? .735 : .5), y = H * (wide ? .5 : .27), a = Math.sin(t * .25) * .08 + (p - at) * .18;
     if (i === main) return { x, y, a, s };
     const far = mix(2.1, 1, u), c = Math.cos(a), n = Math.sin(a), ox = off[0] * far * s * R, oy = (off[1] - (1 - u) * 1.2) * far * s * R;
-    return { x: x + ox * c - oy * n, y: y + ox * n + oy * c, a: a + off[2] + (1 - u) * 1.5, s: s * off[3] };
+    return whole(i, { x: x + ox * c - oy * n, y: y + ox * n + oy * c, a: a + off[2] + (1 - u) * 1.5, s: s * off[3] }, u);
   };
   const list = (i, t) => {
     if (!slots[i]) return away(i);
@@ -247,7 +281,7 @@
   // Cada escena: interval en què es manté, posicions, fons, colors propis i f: a quina distància s'uneixen
   // dues formes (3.1 = com els cercles de la marca; 2 = només quan es toquen)
   const SCENES = [
-    { a: -1, b: .4, pose: pile.pose, col: { 7: "--bg" }, f: 2.12 },
+    { a: -1, b: .4, pose: pile.pose, col: { 7: "--bg" }, f: 2.45 },
     { a: .9, b: 1.7, pose: around(PATI, true, 1.5), orbit: 2, bg: "--bg" },
     { a: 2.35, b: 5, pose: court, bg: "--bg", f: 2.7, soft: .25 },
     { a: 5.6, b: 6.3, pose: free(QUOTE), orbit: 1, col: { 7: "--bg" } },
@@ -338,7 +372,7 @@
     }
     story.style.backgroundColor = `rgb(${bg.map((c) => Math.round(c * 255))})`;
     const m = 1 - Math.exp(-4 * dt), g = 1 - Math.exp(-3 * dt);
-    mouse.x += (mouse.tx - mouse.x) * m; mouse.y += (mouse.ty - mouse.y) * m; mouse.r += (mouse.on - mouse.r) * g;
+    mouse.x += (mouse.tx - mouse.x) * m; mouse.y += (mouse.ty - mouse.y) * m; mouse.r += ((pile.held ? 0 : mouse.on) - mouse.r) * (pile.held ? 1 - Math.exp(-14 * dt) : g);
     bridges(QS, mix(A.f, B.f, v));
     gl.uniform4fv(U.t, T); gl.uniform3fv(U.col, C); gl.uniform3fv(U.bg, bg); gl.uniform1f(U.k, mix(A.k, B.k, v));
     if (steps) steps.style.setProperty("--halo", p > 2.15 && p < 5.3 && courtR > W / 2 - 24 ? "var(--wine)" : story.style.backgroundColor);
@@ -379,7 +413,34 @@
   let size = "";
   const refresh = () => { resize(); if (size !== W + "x" + H) { pile.reset(size || frozen !== null || target() > .5); size = W + "x" + H; } draw(pos, frozen !== null ? +frozen : time, 0); };
   resize(); pos = target(); refresh();
-  canvas.parentElement.addEventListener("pointerdown", (e) => { if (pos < .4) pile.tap(e.clientX, e.clientY); });
+  addEventListener("pinyol:idioma", refresh);
+
+  /* ---- Portada: agafar les formes, moure-les i llançar-les. Un toc curt les fa saltar ---- */
+  const stage = canvas.parentElement; let grip = null;
+  const link = (e) => e.target.closest("a, button");
+  const grab = (x, y, reach) => { if (pos > .4 || !pile.grab(x, y, reach)) return false; grip = { x, y, t: performance.now(), moved: false }; root.classList.add("is-grabbing"); return true; };
+  const drag = (x, y) => { if (Math.hypot(x - grip.x, y - grip.y) > 7) grip.moved = true; pile.drag(x, y); };
+  const drop = () => { if (!grip) return; pile.drop(!grip.moved && performance.now() - grip.t < 350); grip = null; root.classList.remove("is-grabbing"); };
+  stage.addEventListener("mousedown", (e) => { if (e.button === 0 && !link(e) && grab(e.clientX, e.clientY, R * 1.1)) e.preventDefault(); });
+  addEventListener("mousemove", (e) => {
+    if (grip) { if (e.buttons & 1) drag(e.clientX, e.clientY); else drop(); }
+    else stage.classList.toggle("can-grab", pos < .4 && !link(e) && !!pile.near(e.clientX, e.clientY, R * 1.1));
+  });
+  addEventListener("mouseup", drop); addEventListener("blur", drop);
+  // Tacte: lliscar de pressa amunt o avall sobre una forma continua sent scroll; de costat, o esperant un instant, l'agafa
+  let touch = null;
+  stage.addEventListener("touchstart", (e) => { touch = null; if (e.touches.length === 1 && pos < .4 && !link(e)) { const p = e.touches[0]; if (pile.near(p.clientX, p.clientY, R * .3)) touch = { x: p.clientX, y: p.clientY, t: performance.now() }; } }, { passive: true });
+  stage.addEventListener("touchmove", (e) => {
+    const p = e.touches[0];
+    if (!grip && touch) {
+      const dx = Math.abs(p.clientX - touch.x), dy = Math.abs(p.clientY - touch.y);
+      if (dy > dx && performance.now() - touch.t < 160) { touch = null; return; }
+      if (!grab(touch.x, touch.y, R * .5)) { touch = null; return; }
+    }
+    if (grip) { if (e.cancelable) e.preventDefault(); drag(p.clientX, p.clientY); }
+  }, { passive: false });
+  stage.addEventListener("touchend", () => { if (touch && !grip && performance.now() - touch.t < 300 && grab(touch.x, touch.y, R * .5)) grip.moved = false; touch = null; drop(); });
+  stage.addEventListener("touchcancel", () => { touch = null; drop(); });
   new ResizeObserver(refresh).observe(canvas);
   document.fonts && document.fonts.ready.then(refresh);
 
@@ -391,7 +452,7 @@
   const setMenu = (open) => {
     clearTimeout(closing); closing = 0;
     if (header.classList.contains("is-open") === open || !wideNav.matches) return;
-    header.classList.toggle("is-open", open);
+    header.classList.toggle("is-open", open); root.classList.toggle("menu-bar", open);
     anims.forEach((a) => { a.playbackRate = open ? 1 : -1; /* se'n va igual que ha vingut, a l'inrevés */ a.play(); });
   };
   const buildMenu = () => {
@@ -409,8 +470,9 @@
   };
   buildMenu(); wideNav.addEventListener("change", buildMenu);
   const later = (ms) => { if (!closing && !nav.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null)) closing = setTimeout(() => setMenu(false), ms); };
-  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; if (e.clientY < 84) setMenu(true); else if (e.clientY > 120) later(250); });
-  addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") setMenu(e.clientY < 90); }); // tauletes
+  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const side = Math.abs(e.clientX - innerWidth / 2) > nav.offsetWidth / 2 + 6 || e.target.closest?.(".profile, .lang"); // als costats hi ha l'idioma i el perfil
+    if (pile.held) return; if (e.clientY < 84 && !side) setMenu(true); else if (e.clientY > 120 || side) later(250); });
+  addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") setMenu(e.clientY < 90 && !e.target.closest(".profile, .lang")); }); // tauletes
   document.addEventListener("mouseleave", () => later(500));
   nav.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) setMenu(true); });
   nav.addEventListener("focusout", () => later(250));
@@ -434,6 +496,7 @@
     speed = (speed - w * q) * f; pos = target() + (x + q) * f;
     // Si l'equip va just, baixa la resolució del dibuix
     slow += dt; if (++frames === 45) { if (slow / 45 > .022 && quality > .5) { quality *= .8; resize(); } frames = slow = 0; }
+    if (pos > .5) drop();
     if (pos < .95) pile.run(dt);
     draw(pos, time, dt);
   };

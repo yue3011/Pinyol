@@ -76,6 +76,7 @@
     walk(el);
   };
   $$("[data-split]").forEach((el) => { splitText(el, false); el.classList.add("split-words"); });
+  window.pinyolSplit = (el) => splitText(el, false); // idioma.js el torna a cridar en canviar de llengua
 
   /* ---- Aparicions en fer scroll ---- */
   $$("[data-stagger]").forEach((group) => {
@@ -238,6 +239,42 @@
     addEventListener("pageshow", () => { locked = null; if (home) moveTo(home); });
     if (home) { moveTo(home); document.fonts?.ready.then(() => moveTo(home)); addEventListener("resize", () => moveTo(locked || home)); }
   });
+
+  /* ---- Perfil: una rodona que s'obre fins a ser un quadrat de cantonades rodones ---- */
+  const prof = $("[data-profile]");
+  if (prof) {
+    const btn = $(".profile-btn", prof), panel = $(".profile-panel", prof), inner = $(".profile-in", prof), x = $(".profile-x", prof), form = $("form", prof), notes = $$(".profile-note span", prof);
+    const soft = "cubic-bezier(.3, 0, .2, 1)"; let anims = [];
+    const build = () => {
+      const w = panel.offsetWidth, h = panel.offsetHeight, o = { duration: reduce ? 1 : 850, fill: "both" };
+      const shut = `inset(0px 0px ${h - 46}px ${w - 46}px round 23px)`, full = "inset(0px 0px 0px 0px round 34px)";
+      anims.forEach((a) => a.cancel());
+      anims = [
+        panel.animate([{ clipPath: shut, opacity: 0, easing: soft }, { clipPath: shut, opacity: 1, offset: .22, easing: soft }, { clipPath: full, opacity: 1, offset: .76 }, { clipPath: full, opacity: 1 }], o),
+        ...[inner, x].map((c) => c.animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], o)),
+      ];
+      anims.forEach((a) => a.pause());
+    };
+    const isOpen = () => prof.classList.contains("is-open");
+    const show = (on) => {
+      if (on === isOpen()) return;
+      if (on && (!anims.length || anims[0].currentTime === 0)) build(); // mides del moment (idioma, pantalla)
+      prof.classList.toggle("is-open", on); btn.setAttribute("aria-expanded", on); panel.inert = !on;
+      anims.forEach((a) => { a.playbackRate = on ? 1 : -1; a.play(); });
+      if (on) $("input", form).focus({ preventScroll: true });
+      else { form.reset(); notes[0].hidden = false; notes[1].hidden = true; }
+    };
+    btn.addEventListener("click", () => show(true));
+    x.addEventListener("click", () => { show(false); btn.focus({ preventScroll: true }); });
+    document.addEventListener("pointerdown", (e) => { if (!prof.contains(e.target)) show(false); });
+    prof.addEventListener("keydown", (e) => { if (e.key === "Escape") { show(false); btn.focus({ preventScroll: true }); } });
+    $("a", form).addEventListener("click", () => show(false));
+    // TODO: connecteu aquí el servei de comptes. De moment no es desa ni s'envia res.
+    form.addEventListener("submit", (e) => { e.preventDefault(); $("#p-pass").value = ""; notes[0].hidden = true; notes[1].hidden = false; });
+    // Només és a la portada: en fer scroll se'n va
+    const away = () => { const off = scrollY > innerHeight * .25; prof.classList.toggle("is-away", off); if (off) show(false); };
+    addEventListener("scroll", away, { passive: true }); away();
+  }
 
   /* ---- Any actual ---- */
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));

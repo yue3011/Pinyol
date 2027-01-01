@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=14">
+  <link rel="stylesheet" href="assets/css/style.css?v=15">
 </head>
 <body class="story-page">
   <div class="progress" aria-hidden="true"></div>
@@ -30,6 +30,22 @@
       </nav>
     </div>
   </header>
+  <div class="profile" data-profile>
+    <button class="profile-btn" type="button" aria-expanded="false" aria-controls="profile-panel"><span>El teu perfil</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7" fill="currentColor"/><path d="M4.8 19.6a7.2 7.2 0 0 1 14.4 0z" fill="currentColor"/></svg></button>
+    <div class="profile-panel" id="profile-panel" role="dialog" aria-labelledby="profile-title" inert>
+      <form class="profile-in" novalidate>
+        <h2 id="profile-title">El teu perfil</h2>
+        <p>Entra amb el compte de la teva institució.</p>
+        <div class="field"><input id="p-inst" type="text" placeholder=" " autocomplete="organization" required><label for="p-inst">Institució</label></div>
+        <div class="field"><input id="p-mail" type="email" placeholder=" " autocomplete="off" required><label for="p-mail">Correu electrònic</label></div>
+        <div class="field"><input id="p-pass" type="password" placeholder=" " autocomplete="off" required><label for="p-pass">Contrasenya</label></div>
+        <button class="btn" type="submit">Inicia la sessió</button>
+        <p class="profile-note" aria-live="polite"><span>Mostra de disseny: els comptes encara no estan actius.</span><span hidden>Encara no es pot entrar. No hem desat ni enviat cap dada.</span></p>
+        <p class="profile-new">Encara no hi sou? <a href="#info">Demana informació</a></p>
+      </form>
+      <button class="profile-x" type="button" aria-label="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
   <main>
     <section class="story" data-story>
       <div class="stage">
@@ -162,7 +178,8 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=14"></script>
-  <script src="assets/js/story.js?v=14"></script>
+  <script src="assets/js/idioma.js?v=15"></script>
+  <script src="assets/js/main.js?v=15"></script>
+  <script src="assets/js/story.js?v=15"></script>
 </body>
 </html>
