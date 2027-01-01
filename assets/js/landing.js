@@ -1,5 +1,6 @@
 /* PINYOL · fons líquid de la portada.
-   Cada grup són 4 cercles que es reorganitzen per dibuixar les formes de la marca i es fonen entre ells. */
+   Cada forma de la marca té el seu color i el seu contorn exacte (cercles units per arcs del mateix radi).
+   Suren a poc a poc i, quan dues es troben, es fonen: contorn i color. */
 (() => {
   const canvas = document.querySelector(".landing-canvas");
   const center = document.querySelector(".landing-center");
@@ -7,106 +8,129 @@
   if (!gl) return; // sense WebGL queda el fons llis de CSS
 
   const S = 2 * Math.SQRT2, Q = Math.SQRT2; // distància entre cercles units, en radis
-  const SHAPES = [
-    [[0, 0]],
-    [[0, 0], [S, 0]],
-    [[0, 0], [0, S], [S, S]],
-    [[0, 0], [2, 2], [2 + S, 2], [4 + S, 0]],
-    [[0, 0], [Q, -Q], [S, 0]],
-    [[0, 0], [S, 0], [S + 2, 2]],
-    [[0, 0], [2, 0], [2, 2], [0, 2]],
-    [[0, 0], [S, 0], [2 * S, 0]],
-  ].map((pts) => {
-    const mid = (k) => (Math.min(...pts.map((p) => p[k])) + Math.max(...pts.map((p) => p[k]))) / 2;
+  // wide / tall: posició [x, y] i costat del logo on viu cada forma
+  const FORMS = [
+    { color: "--clay",  pts: [[0, 0], [S, 0], [S + 2, 2]],                  wide: [.30, .11, "top"],    tall: [.24, .09, "top"] },
+    { color: "--mauve", pts: [[0, 0], [2, 2], [2 + S, 2], [4 + S, 0]],      wide: [.63, .12, "top"],    tall: [.56, .27, "top"] },
+    { color: "--taupe", pts: [[0, 0], [Q, -Q], [S, 0]], closed: true,       wide: [.90, .25, "right"],  tall: [.84, .10, "top"] },
+    { color: "--rose",  pts: [[0, 0], [2, 0], [2, 2], [0, 2]], closed: true, wide: [.90, .68, "right"], tall: [.80, .72, "bottom"] },
+    { color: "--olive", pts: [[0, 0], [S, 0], [2 * S, 0]],                  wide: [.64, .90, "bottom"], tall: [.66, .90, "bottom"] },
+    { color: "--sand",  pts: [[0, 0], [S, 0]],                              wide: [.34, .89, "bottom"], tall: [.32, .73, "bottom"] },
+    { color: "--wine",  pts: [[0, 0], [0, S], [S, S]],                      wide: [.10, .50, "left"],   tall: [.14, .90, "bottom"] },
+  ];
+  const N = FORMS.length;
+  FORMS.forEach((f) => {
+    const mid = (k) => (Math.min(...f.pts.map((p) => p[k])) + Math.max(...f.pts.map((p) => p[k]))) / 2;
     const mx = mid(0), my = mid(1);
-    // els cercles que una forma no fa servir s'amaguen dins de l'últim (radi negatiu)
-    return [0, 1, 2, 3].map((i) => { const p = pts[Math.min(i, pts.length - 1)]; return [p[0] - mx, p[1] - my, i < pts.length ? 1 : -1]; });
+    f.pts = f.pts.map((p) => [p[0] - mx, p[1] - my]);
   });
 
-  const css = getComputedStyle(document.documentElement);
-  const rgb = (name) => { const h = css.getPropertyValue(name).trim(); return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
-  const COLORS = ["--rose", "--beige", "--clay", "--olive", "--mauve", "--taupe", "--rose", "--clay"].map(rgb);
-  const WIDE = [[.09, .2], [.36, .07], [.67, .09], [.93, .24], [.92, .74], [.66, .93], [.35, .92], [.08, .76]];
-  const TALL = [[.14, .06], [.84, .11], [.36, .24], [.92, .31], [.1, .72], [.78, .76], [.3, .9], [.88, .96]];
-  const N = COLORS.length;
+  /* Distància exacta a cada forma, en radis. Entre dos cercles units, el coll el dibuixen
+     dos arcs còncaus de radi 1 amb centre a F. */
+  const v = (p) => `vec2(${p[0].toFixed(5)},${p[1].toFixed(5)})`;
+  const shapeFn = (f, n) => {
+    const P = f.pts, edges = P.slice(1).map((b, i) => [P[i], b]);
+    if (f.closed) edges.push([P[P.length - 1], P[0]]);
+    const fillet = ([a, b], side) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], D = Math.hypot(dx, dy), h = Math.sqrt(4 - D * D / 4) * side;
+      return [(a[0] + b[0]) / 2 + dy / D * h, (a[1] + b[1]) / 2 - dx / D * h];
+    };
+    let s = `float s${n}(vec2 p){float d=${P.map((c) => `length(p-${v(c)})`).reduce((a, b) => `min(${a},${b})`)}-1.;`;
+    if (f.closed) {
+      s += "float m=-9.,o=-9.;";
+      edges.forEach((e) => { const F = fillet(e, 1); s += `o=max(o,side(p,${v(e[0])},${v(e[1])}));m=max(m,1.-length(p-${v(F)}));if(tri(p,${v(e[0])},${v(e[1])},${v(F)}))d=min(d,1.-length(p-${v(F)}));`; });
+      s += "if(o<0.)d=min(d,m);";
+    } else edges.forEach((e) => {
+      const F = fillet(e, 1), G = fillet(e, -1);
+      s += `if(tri(p,${v(e[0])},${v(e[1])},${v(F)})||tri(p,${v(e[0])},${v(e[1])},${v(G)}))d=min(d,1.-min(length(p-${v(F)}),length(p-${v(G)})));`;
+    });
+    return s + "return d;}";
+  };
 
-  const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-  const fs = `precision highp float;
-    uniform vec2 res; uniform float r; uniform vec3 c[${N * 4}]; uniform vec3 col[${N}]; uniform vec3 bg; uniform vec3 mouse; uniform vec4 safe;
-    float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+  const fs = `${gl.getExtension("OES_standard_derivatives") ? "#extension GL_OES_standard_derivatives : enable\n#define AA clamp(length(vec2(dFdx(d), dFdy(d))), .2 / r, 1.5 / r)" : "#define AA (1. / r)"}
+    precision highp float;
+    uniform vec2 res; uniform float r; uniform vec4 t[${N}]; uniform vec3 col[${N}]; uniform vec3 bg, dot; uniform vec3 mouse;
+    float side(vec2 p, vec2 a, vec2 b){ vec2 e = b - a, q = p - a; return e.y * q.x - e.x * q.y; } // > 0: fora
+    bool tri(vec2 p, vec2 a, vec2 b, vec2 c){ float x = side(p, a, b), y = side(p, b, c), z = side(p, c, a); return (x >= 0. && y >= 0. && z >= 0.) || (x <= 0. && y <= 0. && z <= 0.); }
+    float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * h * k / 6.; }
+    ${FORMS.map(shapeFn).join("\n")}
+    vec2 loc(vec2 p, vec4 t){ vec2 q = (p - t.xy) / r; return vec2(q.x * t.z + q.y * t.w, q.y * t.z - q.x * t.w); }
     void main(){
       vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
-      float k = 1.9 * r, d = 1e5, w = 0.; vec3 tint = vec3(0.);
-      for (int g = 0; g < ${N}; g++) {
-        float e = 1e5;
-        for (int i = 0; i < 4; i++) { vec3 q = c[g * 4 + i]; e = smin(e, length(p - q.xy) - q.z, k); }
-        float m = exp(-2.4 * max(e, -2. * r) / r); tint += col[g] * m; w += m;
-        d = smin(d, e, k);
-      }
-      if (mouse.z > 0.) d = smin(d, length(p - mouse.xy) - mouse.z, k);
-      vec2 b = abs(p - safe.xy) - safe.zw;                       // deixa lliure el logo
-      float box = length(max(b, 0.)) + min(max(b.x, b.y), 0.) - r * .6;
-      d = -smin(-d, box, r);
-      gl_FragColor = vec4(mix(tint / max(w, 1e-20), bg, smoothstep(-.8, .8, d)), 1.);
+      float d = 1e4, w = 0., e, m; vec3 c = vec3(0.);
+      ${FORMS.map((_, i) => `e = s${i}(loc(p, t[${i}])); m = exp(-1.5 * clamp(e, -4., 40.)); c += col[${i}] * m; w += m; d = smin(d, e, 2.2);`).join("\n      ")}
+      if (mouse.z > 0.) { e = length(p - mouse.xy) / r - mouse.z; m = exp(-1.5 * clamp(e, -4., 40.)); c += dot * m; w += m; d = smin(d, e, 2.2); }
+      gl_FragColor = vec4(mix(c / max(w, 1e-36), bg, smoothstep(-.75, .75, d / AA)), 1.);
     }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return; }
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "p");
-  gl.vertexAttribPointer(gl.getAttribLocation(prog, "p"), 2, gl.FLOAT, false, 0, 0);
-  const u = (n) => gl.getUniformLocation(prog, n);
-  const U = { res: u("res"), r: u("r"), c: u("c"), col: u("col"), bg: u("bg"), mouse: u("mouse"), safe: u("safe") };
-  gl.uniform3fv(U.col, COLORS.flat()); gl.uniform3fv(U.bg, rgb("--wine"));
+  const loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; ["res", "r", "t", "col", "bg", "dot", "mouse"].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+  const css = getComputedStyle(document.documentElement);
+  const rgb = (name) => { const h = css.getPropertyValue(name).trim(); return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
+  gl.uniform3fv(U.col, FORMS.flatMap((f) => rgb(f.color))); gl.uniform3fv(U.bg, rgb("--beige")); gl.uniform3fv(U.dot, rgb("--sand"));
 
-  let W, H, dpr, R, spots;
+  let W, H, dpr, R, key, box, quality = 1;
   const resize = () => {
-    dpr = Math.min(devicePixelRatio || 1, 1.5);
     W = canvas.clientWidth; H = canvas.clientHeight;
+    dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4e6 / (W * H))) * quality;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    const tall = H > W;
-    spots = tall ? TALL : WIDE;
-    R = tall ? Math.min(W * .088, H * .048) : Math.min(W * .041, H * .07);
-    const b = center.getBoundingClientRect(), o = canvas.getBoundingClientRect();
+    key = H > W ? "tall" : "wide";
+    R = key === "tall" ? Math.min(W * .074, H * .038) : Math.min(W * .036, H * .06);
+    const b = center.getBoundingClientRect(), g = R * 1.5; // marge lliure al voltant del logo
+    box = { left: b.left - g, right: b.right + g, top: b.top - g, bottom: b.bottom + g };
     gl.uniform2f(U.res, canvas.width, canvas.height); gl.uniform1f(U.r, R * dpr);
-    gl.uniform4f(U.safe, (b.left - o.left + b.width / 2) * dpr, (b.top - o.top + b.height / 2) * dpr, b.width / 2 * dpr, b.height / 2 * dpr);
   };
 
-  const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
+  const soft = (x) => { const k = R * .5; return k * Math.log(1 + Math.exp(Math.min(x / k, 50))); }; // empeny sense cops
   const mouse = { x: 0, y: 0, tx: 0, ty: 0, r: 0, on: 0 };
-  const PERIOD = 5.5, data = new Float32Array(N * 12);
-  const draw = (t) => {
-    for (let g = 0; g < N; g++) {
-      const time = t / PERIOD + g * .37, step = Math.floor(time), f = time - step;
-      const from = SHAPES[(step * 3 + g) % 8], to = SHAPES[(step * 3 + 3 + g) % 8]; // recorre les 8 formes
-      const a = Math.sin(t * .11 + g * 2.1) * .5, ca = Math.cos(a), sa = Math.sin(a);
-      const ox = spots[g][0] * W + Math.sin(t * .23 + g * 1.7) * R * 1.3, oy = spots[g][1] * H + Math.cos(t * .19 + g * 2.3) * R * 1.1;
-      for (let i = 0; i < 4; i++) {
-        const q = (f - .35 - i * .06) / .45, e = ease(q), A = from[i], B = to[i];
-        const er = ease(B[2] > A[2] ? q * 2 : q * 2 - 1); // creix abans de sortir i s'encongeix després d'arribar
-        const x = (A[0] + (B[0] - A[0]) * e) * R, y = (A[1] + (B[1] - A[1]) * e) * R;
-        data.set([(ox + x * ca - y * sa) * dpr, (oy + x * sa + y * ca) * dpr, (A[2] + (B[2] - A[2]) * er) * R * dpr], (g * 4 + i) * 3);
-      }
-    }
-    mouse.x += (mouse.tx - mouse.x) * .1; mouse.y += (mouse.ty - mouse.y) * .1; mouse.r += (mouse.on - mouse.r) * .08;
-    gl.uniform3fv(U.c, data);
-    gl.uniform3f(U.mouse, mouse.x * dpr, mouse.y * dpr, mouse.r > .02 ? mouse.r * R * .8 * dpr : 0);
+  const data = new Float32Array(N * 4);
+  const draw = (t, dt = 0) => {
+    FORMS.forEach((f, i) => {
+      const [hx, hy, edge] = f[key], a = Math.sin(t * .13 + i * 1.9) * .32, ca = Math.cos(a), sa = Math.sin(a);
+      const along = (Math.sin(t * .21 + i * 2.4) + Math.sin(t * .137 + i * 4.1) * .6) * R * 1.35, across = Math.sin(t * .17 + i * 1.3) * R * .7;
+      const vertical = edge === "left" || edge === "right";
+      let x = hx * W + (vertical ? across : along), y = hy * H + (vertical ? along : across);
+      const xs = f.pts.map((p) => p[0] * ca - p[1] * sa), ys = f.pts.map((p) => p[0] * sa + p[1] * ca);
+      if (edge === "top") y -= soft(y + Math.max(...ys) * R - box.top);
+      if (edge === "bottom") y += soft(box.bottom - y - Math.min(...ys) * R);
+      if (edge === "left") x -= soft(x + Math.max(...xs) * R - box.left);
+      if (edge === "right") x += soft(box.right - x - Math.min(...xs) * R);
+      data.set([x * dpr, y * dpr, ca, sa], i * 4);
+    });
+    const ease = 1 - Math.exp(-4 * dt), grow = 1 - Math.exp(-3 * dt);
+    mouse.x += (mouse.tx - mouse.x) * ease; mouse.y += (mouse.ty - mouse.y) * ease; mouse.r += (mouse.on - mouse.r) * grow;
+    gl.uniform4fv(U.t, data);
+    gl.uniform3f(U.mouse, mouse.x * dpr, mouse.y * dpr, mouse.r > .03 ? mouse.r * .9 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  resize();
-  new ResizeObserver(() => { resize(); if (still) draw(2); }).observe(canvas);
-  document.fonts?.ready.then(() => { resize(); if (still) draw(2); });
-  if (still) { draw(2); return; }
+  const refresh = () => { resize(); if (still) draw(0); };
+  refresh();
+  new ResizeObserver(refresh).observe(canvas);
+  new ResizeObserver(refresh).observe(center);
+  if (still) return;
   if (matchMedia("(hover: hover)").matches) {
     addEventListener("pointermove", (e) => { mouse.tx = e.clientX; mouse.ty = e.clientY; if (!mouse.on) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = 1; } });
     document.addEventListener("mouseleave", () => (mouse.on = 0));
   }
-  const loop = (ms) => { draw(ms / 1000 + 2); requestAnimationFrame(loop); };
+  const test = new URLSearchParams(location.search).get("t"); // ?t=12 congela l'animació en un instant
+  if (test !== null) { draw(+test); return; }
+  // El temps avança a passos petits: cap salt en tornar a la pestanya. Si l'equip va just, baixa la resolució.
+  let t = 0, last = 0, frames = 0, slow = 0;
+  const loop = (ms) => {
+    const dt = Math.min((ms - last) / 1000, .05); last = ms; t += dt;
+    slow += dt; if (++frames === 45) { if (slow / 45 > .022 && quality > .5) { quality *= .8; resize(); } frames = slow = 0; }
+    draw(t, dt); requestAnimationFrame(loop);
+  };
   requestAnimationFrame(loop);
 })();
