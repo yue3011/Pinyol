@@ -491,7 +491,14 @@ html:not(.js) .pill-nav a[aria-current] { background: #fff; }
 .scene .ln { display: block; }
 .scene a.ln { display: inline-flex; }
 .scene--land { min-height: 100vh; min-height: 100svh; }
-.scene--land .scene-in { display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 4vh, 44px); }
+.scene--land .scene-in { display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 3.4vh, 36px); }
+.scroll-cue { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--wine); font-size: .95rem; }
+.scroll-cue i { position: relative; width: 2px; height: clamp(26px, 5.5vh, 50px); border-radius: 2px; background: rgba(100, 26, 43, .18); }
+.scroll-cue i::after { content: ""; position: absolute; left: -3px; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--wine); animation: cue 2s var(--ease) infinite; }
+@keyframes cue { 0% { top: 0; opacity: 0; } 20% { opacity: 1; } 75% { opacity: 1; } 100% { top: calc(100% - 8px); opacity: 0; } }
+.cue-touch { display: none; }
+@media (hover: none) { .cue-fine { display: none; } .cue-touch { display: inline; } }
+.steps-nav { display: none; }
 .landing-logo { margin: 0; width: min(52vw, 100vh); color: var(--taupe); }
 @media (orientation: portrait) { .landing-logo { width: 70vw; } }
 .landing-logo .logo-svg { width: 100%; height: auto; }
@@ -534,6 +541,11 @@ html:not(.js) .pill-nav a[aria-current] { background: #fff; }
 .is-story .story { position: relative; overflow: clip; height: calc(var(--n) * 100vh); height: calc(var(--n) * 100svh); }
 .is-story .stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
 .is-story .stage-canvas { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; }
+.is-story .scene--land { place-items: start center; padding-top: 10vh !important; }
+.is-story .scene--land .landing-logo { width: min(44vw, 74vh); }
+@media (max-aspect-ratio: 1/1) { .is-story .scene--land { padding-top: 14vh !important; } .is-story .scene--land .landing-logo { width: 72vw; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) { .is-story .scene--land { padding-top: 6vh !important; } .is-story .scene--land .landing-logo { width: 62vh; } }
+.is-story .progress { display: none; }
 .is-story .scene { position: absolute; inset: 0; min-height: 0; padding: 0 20px; background: none; pointer-events: none; }
 .is-story .scene.is-live { pointer-events: auto; }
 .is-story .scene .ln { will-change: transform, opacity; }
@@ -556,5 +568,22 @@ html:not(.js) .pill-nav a[aria-current] { background: #fff; }
   .scene .src { margin-top: 6px; }
   .scene--ring .step-n { margin-bottom: 6px; }
 }
-/* Lleugerament translúcida: amb fons opac, alguns navegadors retallen malament el canvas de sota */
-@media (max-width: 860px) { .is-story .story-page .site-header { background: rgba(248, 247, 244, .97); } }
+/* Indicador de fase, al lateral dret */
+.is-story .steps-nav { display: grid; position: absolute; z-index: 5; right: clamp(6px, 1.5vw, 24px); top: 50%; transform: translateY(-50%); color: var(--wine); transition: color .5s; }
+.steps-nav.is-light { color: var(--beige); }
+.steps-nav a { position: relative; display: grid; place-items: center; width: 22px; height: 24px; }
+.steps-nav a::before { content: ""; width: 6px; height: 6px; border-radius: 6px; background: currentColor; opacity: .35; transition: height .5s var(--ease), opacity .5s; }
+.steps-nav a[aria-current]::before { height: 20px; opacity: 1; }
+.steps-nav a:hover::before, .steps-nav a:focus-visible::before { opacity: 1; }
+.steps-nav span { position: absolute; right: 100%; margin-right: 4px; white-space: nowrap; font-size: .78rem; opacity: 0; transform: translateX(6px); transition: opacity .3s, transform .3s; pointer-events: none; }
+.steps-nav a:hover span, .steps-nav a:focus-visible span { opacity: 1; transform: none; }
+@media (hover: none) { .steps-nav span { display: none; } .steps-nav a { width: 16px; height: 20px; } .steps-nav a::before { width: 5px; height: 5px; } .steps-nav a[aria-current]::before { height: 15px; } }
+
+/* Menú: una càpsula flotant que apareix suaument en pujar */
+.is-story .story-page .site-header { background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; transition: transform .8s var(--ease), opacity .5s, visibility .5s; }
+.is-story .story-page .site-header:is(.is-hidden, :not(.is-on)) { transform: translateY(-24px); opacity: 0; visibility: hidden; }
+.is-story .story-page.menu-open .site-header { transform: none; opacity: 1; visibility: visible; }
+.is-story .story-page .nav { height: 62px; margin-top: 14px; padding: 0 10px 0 26px; border-radius: 999px; background: rgba(255, 255, 255, .92); pointer-events: auto; }
+.is-story .story-page .nav .logo-svg { height: 32px; }
+.is-story .story-page .nav-pill { background: var(--beige); }
+.is-story .story-page.menu-open .nav { background: none; }

@@ -94,6 +94,7 @@
   }));
   const layer = (t) => layers.find((l) => l.from <= t && l.to >= t);
   const LAND = layers[0], PATI = layer(1), QUOTE = layer(6), END = layers[layers.length - 1];
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0, r: 0, on: 0 };
   const slots = []; story.querySelectorAll("[data-slot]").forEach((s) => (slots[+s.dataset.slot] = s));
   const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".");
 
@@ -134,6 +135,71 @@
     return { x, y, a, s };
   };
   const away = (i) => { const g = i / N * 6.283 + .5, d = Math.hypot(W, H) / 2 + R * 6; return { x: W / 2 + Math.cos(g) * d, y: H / 2 + Math.sin(g) * d, a: g, s: 1 }; };
+  /* ---- Portada: les formes cauen i s'apilen com joguines ----
+     Cada forma és un grup rígid de cercles. A cada pas: gravetat, xocs entre cercles, i es recompon la forma. */
+  const pile = (() => {
+    const START = [[.72, 3], [.27, 1], [.46, 4], [.9, 2], [.66, 0], [.9, 5], [.14, 2.4], [.76, 7]]; // x i ordre de caiguda
+    const count = FORMS.reduce((n, f) => n + f.pts.length, 0);
+    let r, bodies = [], all = [], acc = 0, hop = 0;
+    const step = () => {
+      const g = r * .011;
+      for (const c of all) {
+        const vx = (c.x - c.px) * .996, vy = (c.y - c.py) * .996;
+        c.px = c.x; c.py = c.y; c.x += vx; c.y += vy + g;
+      }
+      for (let n = 0; n < 8; n++) {
+        for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+          const a = all[i], b = all[j]; if (a.b === b.b) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, o = 2 * r - d;
+          if (o <= 0) continue;
+          const ma = 1 / a.b.c.length, mb = 1 / b.b.c.length, h = o / d / (ma + mb) * .8;
+          a.x -= dx * h * ma; a.y -= dy * h * ma; b.x += dx * h * mb; b.y += dy * h * mb;
+        }
+        for (const c of all) {
+          if (mouse.r > .3) { // el cursor les empeny
+            const dx = c.x - mouse.x, dy = c.y - mouse.y, d = Math.hypot(dx, dy) || 1, o = r + R * .7 - d;
+            if (o > 0) { const h = Math.min(o, r * .12) / d; c.x += dx * h; c.y += dy * h; }
+          }
+          c.x = clamp(c.x, r, W - r);
+          if (c.y > H - r) { c.y = H - r; c.x += (c.px - c.x) * .12; }
+        }
+        for (const b of bodies) {
+          let x = 0, y = 0, p = 0, q = 0; const m = b.c.length;
+          for (const c of b.c) { x += c.x / m; y += c.y / m; }
+          for (const c of b.c) { p += c.qx * (c.x - x) + c.qy * (c.y - y); q += c.qx * (c.y - y) - c.qy * (c.x - x); }
+          if (m > 1) b.a = Math.atan2(q, p);
+          const k = Math.cos(b.a), z = Math.sin(b.a);
+          for (const c of b.c) { c.x = x + (c.qx * k - c.qy * z) * r; c.y = y + (c.qx * z + c.qy * k) * r; }
+          b.x = x - (b.ox * k - b.oy * z) * r; b.y = y - (b.ox * z + b.oy * k) * r;
+        }
+      }
+      for (const c of all) { // repòs: sense tremolors
+        const dx = c.x - c.px, dy = c.y - c.py, v = Math.hypot(dx, dy), top = r * .35;
+        if (v < r * .006) { c.px = c.x; c.py = c.y; } else if (v > top) { c.px = c.x - dx / v * top; c.py = c.y - dy / v * top; }
+      }
+    };
+    return {
+      reset(settled) {
+        r = Math.min(Math.sqrt((key === "wide" ? .2 : .23) * W * H / (count * Math.PI)), W * .104);
+        bodies = FORMS.map((f, i) => {
+          const m = f.pts.length, ox = f.pts.reduce((n, p) => n + p[0], 0) / m, oy = f.pts.reduce((n, p) => n + p[1], 0) / m;
+          const b = { ox, oy, a: (i * 1.7) % 1.2 - .6, x: 0, y: 0 }, k = Math.cos(b.a), z = Math.sin(b.a);
+          const X = clamp(START[i][0] * W, r * 4.4, W - r * 4.4), Y = -r * (4 + START[i][1] * 4.5);
+          b.c = f.pts.map((p) => { const qx = p[0] - ox, qy = p[1] - oy, x = X + (qx * k - qy * z) * r, y = Y + (qx * z + qy * k) * r; return { b, qx, qy, x, y, px: x, py: y }; });
+          b.x = X; b.y = Y; return b;
+        });
+        all = bodies.flatMap((b) => b.c);
+        if (settled) for (let i = 0; i < 700; i++) step();
+      },
+      run(dt) {
+        acc = Math.min(acc + dt, .05); while (acc > 1 / 120) { step(); acc -= 1 / 120; }
+        hop += dt; if (hop > 5) { hop = 0; this.kick([BALL, 5, 2][Math.floor(Math.random() * 3)], r * .26); } // de tant en tant, una fa un saltiró
+      },
+      kick(i, v) { bodies[i].c.forEach((c, j) => { c.py = c.y + v * (1 + j * .12); }); },
+      tap(x, y) { bodies.forEach((b, i) => { if (b.c.some((c) => Math.hypot(c.x - x, c.y - y) < r * 1.4)) this.kick(i, r * .3); }); },
+      pose: (i) => ({ x: bodies[i].x, y: bodies[i].y, a: bodies[i].a, s: r / R }),
+    };
+  })();
   const free = (l) => (i, t) => {
     if (i !== BALL) return around(l)(i, t);
     const [x, y] = key === "wide" ? [.13, .87] : [.1, .645]; // un cercle blanc, sol
@@ -168,7 +234,7 @@
 
   // Cada escena: interval en què es manté, posicions, fons, colors propis i quant es fonen les formes (k)
   const SCENES = [
-    { a: -1, b: .4, pose: free(LAND), col: { 7: "--bg" } },
+    { a: -1, b: .4, pose: pile.pose, col: { 7: "--bg" }, k: .18 },
     { a: .9, b: 1.7, pose: around(PATI, true, 1.5), orbit: 2, bg: "--bg" },
     { a: 2.35, b: 5, pose: court, bg: "--bg", k: .45 },
     { a: 5.6, b: 6.3, pose: free(QUOTE), orbit: 1, col: { 7: "--bg" } },
@@ -181,15 +247,20 @@
   ];
   SCENES.forEach((s) => { s.bg = rgb(s.bg || "--beige"); s.colors = FORMS.map((f, i) => rgb((s.col && s.col[i]) || f.color)); s.k = s.k || 2.2; });
 
+  /* ---- Indicador de fase: [comença, on porta el clic] ---- */
+  const PHASES = [[-1, 0], [.7, 1.25], [6.7, 7.2], [10.45, 11.05], [14.4, 15.2], [16.3, 17.2]];
+  const steps = story.querySelector(".steps-nav"), stepLinks = steps ? [...steps.querySelectorAll("a")] : [];
+  let phase = -1;
+  stepLinks.forEach((a, i) => a.addEventListener("click", (e) => { e.preventDefault(); goTo(PHASES[i][1]); }));
+
   /* ---- Dibuix ---- */
-  const mouse = { x: 0, y: 0, tx: 0, ty: 0, r: 0, on: 0 };
   const T = new Float32Array(N * 4), C = new Float32Array(N * 3);
   const text = (p) => layers.forEach((L) => {
     const near = p > L.from - .1 && p < L.to + .35;
     if (!near && L.off) return;
     L.off = !near;
     L.el.classList.toggle("is-live", p > L.from && p < L.to);
-    if (!L.lines.length || L === LAND) { const o = ease((p - .05) / .45); L.inner.style.opacity = 1 - o; L.inner.style.transform = `translate3d(0,${-o * H * .12}px,0) scale(${1 + o * .12})`; return; }
+    if (!L.lines.length || L === LAND) { const o = ease((p - .03) / .4); L.inner.style.opacity = 1 - o; L.inner.style.transform = `translate3d(0,${-o * H * .12}px,0) scale(${1 + o * .12})`; return; }
     L.lines.forEach((n, j) => {
       const d = Math.min(j, 7) * .045, i = ease((p - L.from + .1 - d) / .42), o = ease((p - L.to + .1 - d * .5) / .32);
       n.l.style.opacity = i * (1 - o);
@@ -220,6 +291,11 @@
       for (let h = 0; h < 3; h++) C[i * 3 + h] = mix(A.colors[i][h], B.colors[i][h], v);
     }
     const bg = B.bg.map((c, h) => mix(A.bg[h], c, v));
+    if (steps) {
+      const now = PHASES.reduce((n, h, i) => (p >= h[0] ? i : n), 0), lum = bg[0] * .3 + bg[1] * .6 + bg[2] * .1;
+      steps.classList.toggle("is-light", lum < .62 || (p > 2.15 && p < 5.3 && courtR > W / 2 - 24));
+      if (now !== phase) { phase = now; stepLinks.forEach((a, i) => (i === now ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current"))); }
+    }
     story.style.backgroundColor = `rgb(${bg.map((c) => Math.round(c * 255))})`;
     const m = 1 - Math.exp(-4 * dt), g = 1 - Math.exp(-3 * dt);
     mouse.x += (mouse.tx - mouse.x) * m; mouse.y += (mouse.ty - mouse.y) * m; mouse.r += (mouse.on - mouse.r) * g;
@@ -236,7 +312,7 @@
   let glide = null, jump = null; // glide: on ha d'arribar la roda; jump: viatge d'un botó
   const maxY = () => root.scrollHeight - innerHeight;
   const setY = (y) => scrollTo({ top: y, behavior: "instant" });
-  const goTo = (p) => { glide = null; jump = { from: scrollY, to: p * H * UNIT, u: 0 }; };
+  const goTo = (p) => { glide = null; jump = { from: scrollY, to: p * H * UNIT, u: 0, d: 1.6 + Math.abs(p - target()) * .12 }; };
   addEventListener("wheel", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.body.classList.contains("menu-open")) return;
     const box = e.target.closest("textarea, select"); if (box && box.scrollHeight > box.clientHeight + 1) return;
@@ -248,7 +324,7 @@
   const stop = () => (glide = jump = null); // barra de desplaçament, teclat, tacte o un enllaç: mana el navegador
   addEventListener("pointerdown", stop); addEventListener("keydown", stop); addEventListener("touchstart", stop, { passive: true });
   const slide = (dt) => {
-    if (jump) { jump.u += dt / 1.8; setY(mix(jump.from, jump.to, ease(jump.u))); if (jump.u >= 1) jump = null; }
+    if (jump) { jump.u += dt / jump.d; setY(mix(jump.from, jump.to, ease(jump.u))); if (jump.u >= 1) jump = null; }
     else if (glide) {
       glide.y += (glide.to - glide.y) * (1 - Math.exp(-7 * dt));
       if (Math.abs(glide.to - glide.y) < .4) { setY(glide.to); glide = null; } else setY(glide.y);
@@ -256,8 +332,10 @@
   };
   let pos = 0, speed = 0, time = 0, last = 0, frames = 0, slow = 0;
   const frozen = new URLSearchParams(location.search).get("t"); // ?t=12 congela el moviment propi (per a captures)
-  const refresh = () => { resize(); draw(pos, frozen !== null ? +frozen : time, 0); };
+  let size = "";
+  const refresh = () => { resize(); if (size !== W + "x" + H) { pile.reset(size || frozen !== null || target() > .5); size = W + "x" + H; } draw(pos, frozen !== null ? +frozen : time, 0); };
   resize(); pos = target(); refresh();
+  canvas.parentElement.addEventListener("pointerdown", (e) => { if (pos < .4) pile.tap(e.clientX, e.clientY); });
   new ResizeObserver(refresh).observe(canvas);
   document.fonts && document.fonts.ready.then(refresh);
 
@@ -282,6 +360,7 @@
     speed = (speed - w * q) * f; pos = target() + (x + q) * f;
     // Si l'equip va just, baixa la resolució del dibuix
     slow += dt; if (++frames === 45) { if (slow / 45 > .022 && quality > .5) { quality *= .8; resize(); } frames = slow = 0; }
+    if (pos < .95) pile.run(dt);
     draw(pos, time, dt);
   };
   requestAnimationFrame(loop);
