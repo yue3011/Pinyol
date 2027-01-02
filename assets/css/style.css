@@ -649,3 +649,10 @@ html:not(.js) .pill-nav a[aria-current] { background: #fff; }
 .stage.can-grab { cursor: grab; }
 .is-grabbing, .is-grabbing * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
 .is-story .landing-logo { user-select: none; -webkit-user-select: none; }
+
+/* Portada: avís que les figures es poden arrossegar */
+.drag-hint { display: none; }
+.is-story .drag-hint { display: flex; align-items: center; gap: 8px; position: absolute; z-index: 4; left: 50%; bottom: 22px; transform: translateX(-50%); margin: 0; padding: 9px 18px 9px 13px; border-radius: 30px; background: #fff; color: var(--wine); font-size: .88rem; line-height: 1.3; white-space: nowrap; pointer-events: none; transition: opacity .45s, transform .6s var(--ease); animation: hint-in .8s 2.3s var(--ease) backwards; }
+.drag-hint svg { flex: none; width: 21px; height: 21px; }
+.is-story .drag-hint.is-off { opacity: 0; transform: translate(-50%, 14px); }
+@keyframes hint-in { from { opacity: 0; transform: translate(-50%, 14px); } }
