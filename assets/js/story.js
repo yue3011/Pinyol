@@ -165,13 +165,17 @@
   const pile = (() => {
     const START = [[.72, 3], [.27, 1], [.46, 4], [.9, 2], [.66, 0], [.9, 5], [.14, 2.4], [.76, 7]]; // x i ordre de caiguda
     const count = FORMS.reduce((n, f) => n + f.pts.length, 0);
-    let r, bodies = [], all = [], acc = 0, hop = 0, held = null; // held: la forma que tens agafada
+    let r, bodies = [], all = [], acc = 0, held = null; // held: la forma que tens agafada
     const mass = (b) => b.c.length * (held && held.c.b === b ? 6 : 1);
     const step = () => {
       const g = r * .011;
       for (const c of all) {
         const vx = (c.x - c.px) * .996, vy = (c.y - c.py) * .996;
         c.px = c.x; c.py = c.y; c.x += vx; c.y += vy + g;
+        if (mouse.r > .05 && !held) { // el cursor les aparta a poc a poc: una força que creix en acostar-s'hi, mai un cop
+          const dx = c.x - mouse.x, dy = c.y - mouse.y, d = Math.hypot(dx, dy) || 1, o = 1 - d / (r * 1.25 + R * 1.5);
+          if (o > 0) { const h = g * 9 * o * o * (3 - 2 * o) * mouse.r / d, e = .05 * o; c.x += dx * h - vx * e; c.y += dy * h - vy * e; }
+        }
       }
       if (held) { // la mà va cap al ratolí, sense salts
         const dx = held.tx - held.x, dy = held.ty - held.y, d = Math.hypot(dx, dy) || 1, h = Math.min(1, r * .3 / d) * .5;
@@ -186,10 +190,6 @@
           a.x -= dx * h * ma; a.y -= dy * h * ma; b.x += dx * h * mb; b.y += dy * h * mb;
         }
         for (const c of all) {
-          if (mouse.r > .3 && !held) { // el cursor les empeny
-            const dx = c.x - mouse.x, dy = c.y - mouse.y, d = Math.hypot(dx, dy) || 1, o = r + R * .7 - d;
-            if (o > 0) { const h = Math.min(o, r * .12) / d; c.x += dx * h; c.y += dy * h; }
-          }
           c.x = clamp(c.x, r, W - r);
           if (c.y > H - r) { c.y = H - r; c.x += (c.px - c.x) * .12; }
         }
@@ -210,7 +210,7 @@
         }
       }
       for (const c of all) { // repòs: sense tremolors
-        const dx = c.x - c.px, dy = c.y - c.py, v = Math.hypot(dx, dy), top = r * .35;
+        const dx = c.x - c.px, dy = c.y - c.py, v = Math.hypot(dx, dy), top = r * .24;
         if (v < r * .006) { c.px = c.x; c.py = c.y; } else if (v > top) { c.px = c.x - dx / v * top; c.py = c.y - dy / v * top; }
       }
     };
@@ -224,14 +224,13 @@
           b.c = f.pts.map((p) => { const qx = p[0] - ox, qy = p[1] - oy, x = X + (qx * k - qy * z) * r, y = Y + (qx * z + qy * k) * r; return { b, qx, qy, x, y, px: x, py: y }; });
           b.x = X; b.y = Y; return b;
         });
-        all = bodies.flatMap((b) => b.c); held = null;
+        all = bodies.flatMap((b, i) => (i === BALL ? [] : b.c)); held = null;
+        Object.assign(bodies[BALL].c[0], { x: W * .5, y: -r * 4 }); // la pilota no és a la portada: espera a dalt
         if (settled) for (let i = 0; i < 700; i++) step();
       },
       run(dt) {
         acc = Math.min(acc + dt, .05); while (acc > 1 / 120) { step(); acc -= 1 / 120; }
-        hop = held ? 0 : hop + dt; if (hop > 5) { hop = 0; this.kick([BALL, 5, 2][Math.floor(Math.random() * 3)], r * .26); } // de tant en tant, una fa un saltiró
       },
-      kick(i, v) { bodies[i].c.forEach((c, j) => { c.py = c.y + v * (1 + j * .12); }); },
       near(x, y, reach) { // el cercle que hi ha a sota, o el més proper
         let best = null, min = reach; for (const c of all) { const d = Math.hypot(c.x - x, c.y - y) - r; if (d < min) { min = d; best = c; } } return best;
       },
@@ -241,7 +240,7 @@
         held = { c, x: c.x + ox, y: c.y + oy, tx: x, ty: y, ox: ox * k + oy * z, oy: oy * k - ox * z }; return true;
       },
       drag(x, y) { if (held) { held.tx = clamp(x, 0, W); held.ty = clamp(y, 0, H); } },
-      drop(tap) { if (held && tap) this.kick(bodies.indexOf(held.c.b), r * .3); held = null; },
+      drop() { held = null; },
       get held() { return !!held; },
       pose: (i) => ({ x: bodies[i].x, y: bodies[i].y, a: bodies[i].a, s: r / R }),
     };
@@ -281,7 +280,7 @@
   // Cada escena: interval en què es manté, posicions, fons, colors propis i f: a quina distància s'uneixen
   // dues formes (3.1 = com els cercles de la marca; 2 = només quan es toquen)
   const SCENES = [
-    { a: -1, b: .4, pose: pile.pose, col: { 7: "--bg" }, f: 2.14, soft: .28 },
+    { a: -1, b: .4, pose: pile.pose, f: 2.14, soft: .28 },
     { a: .9, b: 1.7, pose: around(PATI, true, 1.5), orbit: 2, bg: "--bg" },
     { a: 2.35, b: 5, pose: court, bg: "--bg", f: 2.7, soft: .25 },
     { a: 5.6, b: 6.3, pose: free(QUOTE), orbit: 1, col: { 7: "--bg" } },
@@ -339,9 +338,17 @@
     gl.uniform4fv(U.ba, BA); gl.uniform4fv(U.bb, BB); gl.uniform1f(U.bn, out.length);
   };
 
-  const QS = [];
+  const QS = [], hint = story.querySelector(".drag-hint"); let lock = 1; // lock: 1 a la portada, on mana la física
+  const follow = (i, q, dt) => {
+    const o = QS[i]; if (!o || !dt) return q;
+    const h = mix(1 - Math.exp(-7 * dt), 1, lock * lock), dx = (q.x - o.x) * h, dy = (q.y - o.y) * h, d = Math.hypot(dx, dy);
+    const top = Math.max(W, H) * .85 * dt, k = lock > .98 || d <= top ? 1 : top / d, turn = ((q.a - o.a + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI;
+    return { x: o.x + dx * k, y: o.y + dy * k, a: o.a + turn * h, s: o.s * Math.pow(q.s / o.s, h) };
+  };
   const draw = (p, t, dt) => {
     text(p);
+    lock = !dt ? 1 : p < .42 ? Math.min(1, lock + dt * 1.1) : Math.max(0, lock - dt * 2.5);
+    hint && hint.classList.toggle("is-off", p > .15);
     let j = SCENES.findIndex((s) => p <= s.b); if (j < 0) j = SCENES.length - 1;
     const B = SCENES[j], A = p < B.a ? SCENES[j - 1] : B, u = A === B ? 1 : (p - A.b) / (B.a - A.b), v = ease(u);
     for (let i = 0; i < N; i++) {
@@ -359,7 +366,7 @@
         }
         q = { x, y, a: o.a + turn * e, s: Math.exp(mix(Math.log(o.s), Math.log(q.s), e)) };
       }
-      QS[i] = q;
+      q = QS[i] = follow(i, q, dt);
       T.set([q.x * dpr, q.y * dpr, Math.cos(q.a) / q.s, Math.sin(q.a) / q.s], i * 4);
       for (let h = 0; h < 3; h++) C[i * 3 + h] = mix(A.colors[i][h], B.colors[i][h], v);
     }
@@ -390,22 +397,27 @@
   let glide = null, jump = null; // glide: on ha d'arribar la roda; jump: viatge d'un botó
   const maxY = () => root.scrollHeight - innerHeight;
   const setY = (y) => scrollTo({ top: y, behavior: "instant" });
-  const goTo = (p) => { glide = null; jump = { from: scrollY, to: p * H * UNIT, u: 0, d: 1.6 + Math.abs(p - target()) * .12 }; };
+  const goY = (y) => { glide = null; jump = { from: scrollY, to: y, u: 0, d: 1.7 + Math.abs(y - scrollY) / (H * UNIT) * .14 }; };
+  const goTo = (p) => goY(p * H * UNIT);
+  // Dins del recorregut, per més de pressa que vagi la roda, s'avança sempre al mateix ritme i com a molt una escena per impuls
+  const PACE = .72, LEAD = .95, unit = () => H * UNIT, inStory = () => scrollY < story.offsetHeight - H - 2;
   addEventListener("wheel", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.body.classList.contains("menu-open")) return;
     const box = e.target.closest("textarea, select"); if (box && box.scrollHeight > box.clientHeight + 1) return;
     e.preventDefault(); jump = null;
     const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
-    if (!glide) glide = { y: scrollY, to: scrollY };
+    if (!glide) glide = { y: scrollY, to: scrollY, v: 0 };
     glide.to = clamp(glide.to + d, 0, maxY());
+    if (inStory()) glide.to = clamp(glide.to, glide.y - LEAD * unit(), glide.y + LEAD * unit());
   }, { passive: false });
   const stop = () => (glide = jump = null); // barra de desplaçament, teclat, tacte o un enllaç: mana el navegador
   addEventListener("pointerdown", stop); addEventListener("keydown", stop); addEventListener("touchstart", stop, { passive: true });
   const slide = (dt) => {
     if (jump) { jump.u += dt / jump.d; setY(mix(jump.from, jump.to, ease(jump.u))); if (jump.u >= 1) jump = null; }
     else if (glide) {
-      glide.y += (glide.to - glide.y) * (1 - Math.exp(-7 * dt));
-      if (Math.abs(glide.to - glide.y) < .4) { setY(glide.to); glide = null; } else setY(glide.y);
+      const top = inStory() ? PACE * unit() : Infinity, want = clamp((glide.to - glide.y) * 5, -top, top);
+      glide.v += (want - glide.v) * (1 - Math.exp(-10 * dt)); glide.y += glide.v * dt;
+      if (Math.abs(glide.to - glide.y) < .4 && Math.abs(glide.v) < 20) { setY(glide.to); glide = null; } else setY(glide.y);
     }
   };
   let pos = 0, speed = 0, time = 0, last = 0, frames = 0, slow = 0;
@@ -415,12 +427,12 @@
   resize(); pos = target(); refresh();
   addEventListener("pinyol:idioma", refresh);
 
-  /* ---- Portada: agafar les formes, moure-les i llançar-les. Un toc curt les fa saltar ---- */
+  /* ---- Portada: agafar les formes, moure-les i llançar-les ---- */
   const stage = canvas.parentElement; let grip = null;
   const link = (e) => e.target.closest("a, button");
-  const grab = (x, y, reach) => { if (pos > .4 || !pile.grab(x, y, reach)) return false; grip = { x, y, t: performance.now(), moved: false }; root.classList.add("is-grabbing"); return true; };
-  const drag = (x, y) => { if (Math.hypot(x - grip.x, y - grip.y) > 7) grip.moved = true; pile.drag(x, y); };
-  const drop = () => { if (!grip) return; pile.drop(!grip.moved && performance.now() - grip.t < 350); grip = null; root.classList.remove("is-grabbing"); };
+  const grab = (x, y, reach) => { if (pos > .4 || !pile.grab(x, y, reach)) return false; grip = true; root.classList.add("is-grabbing"); return true; };
+  const drag = (x, y) => pile.drag(x, y);
+  const drop = () => { if (!grip) return; pile.drop(); grip = null; root.classList.remove("is-grabbing"); };
   stage.addEventListener("mousedown", (e) => { if (e.button === 0 && !link(e) && grab(e.clientX, e.clientY, R * 1.1)) e.preventDefault(); });
   addEventListener("mousemove", (e) => {
     if (grip) { if (e.buttons & 1) drag(e.clientX, e.clientY); else drop(); }
@@ -439,7 +451,7 @@
     }
     if (grip) { if (e.cancelable) e.preventDefault(); drag(p.clientX, p.clientY); }
   }, { passive: false });
-  stage.addEventListener("touchend", () => { if (touch && !grip && performance.now() - touch.t < 300 && grab(touch.x, touch.y, R * .5)) grip.moved = false; touch = null; drop(); });
+  stage.addEventListener("touchend", () => { touch = null; drop(); });
   stage.addEventListener("touchcancel", () => { touch = null; drop(); });
   new ResizeObserver(refresh).observe(canvas);
   document.fonts && document.fonts.ready.then(refresh);
@@ -469,29 +481,36 @@
     anims.forEach((a) => { a.pause(); a.currentTime = 0; });
   };
   buildMenu(); wideNav.addEventListener("change", buildMenu);
-  const later = (ms) => { if (!closing && !nav.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null)) closing = setTimeout(() => setMenu(false), ms); };
+  const later = (ms, mouseOut) => { if (!closing && header.classList.contains("is-open") && (mouseOut || !nav.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null))) closing = setTimeout(() => setMenu(false), ms); };
   addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const side = Math.abs(e.clientX - innerWidth / 2) > nav.offsetWidth / 2 + 6 || e.target.closest?.(".profile, .lang"); // als costats hi ha l'idioma i el perfil
-    if (pile.held) return; if (e.clientY < 84 && !side) setMenu(true); else if (e.clientY > 120 || side) later(250); });
+    if (pile.held) return; if (e.clientY < 84 && !side) setMenu(true); else later(140, true); });
   addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") setMenu(e.clientY < 90 && !e.target.closest(".profile, .lang")); }); // tauletes
-  document.addEventListener("mouseleave", () => later(500));
+  document.addEventListener("mouseleave", () => later(300, true));
   nav.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) setMenu(true); });
   nav.addEventListener("focusout", () => later(250));
 
   story.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goTo(+a.dataset.go); }));
   // Enllaços a una part del recorregut (peu de pàgina, o index.html#motor des d'una altra pàgina)
-  const PLACES = { "#inici": 0, "#pati": 1.25, "#pinyol": 7.2, "#kits": 11.05, "#motor": 11.05, "#entorn": 12.35, "#creativitat": 13.65 };
+  const PLACES = { "#inici": 0, "#pati": 1.25, "#pinyol": 7.2, "#kits": 11.05, "#motor": 11.05, "#entorn": 12.35, "#creativitat": 13.65, "#info": "info" };
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]'), p = a && PLACES[a.getAttribute("href")];
     if (p === undefined || a === null || e.defaultPrevented) return;
-    e.preventDefault(); history.replaceState(null, "", p ? a.getAttribute("href") : location.pathname + location.search); goTo(p);
+    e.preventDefault(); history.replaceState(null, "", p ? a.getAttribute("href") : location.pathname + location.search); p === "info" ? goY(Math.min(maxY(), document.getElementById("info").getBoundingClientRect().top + scrollY)) : goTo(p);
   });
   const arrive = () => { // el navegador no sap on són les escenes: s'hi va directament
     const p = PLACES[location.hash]; glide = jump = null;
-    if (p !== undefined) setY(p * H * UNIT); else if (location.hash === "#info") document.getElementById("info").scrollIntoView({ behavior: "instant" }); else return;
+    if (p === undefined) return;
+    if (p !== "info") setY(p * H * UNIT); else document.getElementById("info").scrollIntoView({ behavior: "instant" });
     pos = target(); speed = 0;
   };
+  // En recarregar es torna a començar per la portada, sense que el navegador vagi movent el scroll
   const visit = performance.getEntriesByType("navigation")[0]?.type;
   if (location.hash && visit !== "back_forward" && visit !== "reload") { arrive(); addEventListener("load", () => requestAnimationFrame(arrive)); }
+  if (visit === "reload") {
+    history.scrollRestoration = "manual"; if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    const top = () => { setY(0); pos = speed = 0; }; top(); addEventListener("load", top);
+    addEventListener("pagehide", () => (history.scrollRestoration = "auto"));
+  } else if (visit === "back_forward") addEventListener("load", () => requestAnimationFrame(() => { pos = target(); speed = 0; }));
   addEventListener("hashchange", arrive);
   // Amb el teclat, el focus porta a l'escena de l'enllaç
   layers.forEach((L) => L.el.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible") && !L.el.classList.contains("is-live")) goTo(L === LAND ? 0 : L.from + .45); }));
@@ -508,7 +527,12 @@
     if (scrollY > story.offsetHeight) { pos = target(); speed = 0; return; } // ja no es veu
     time += dt;
     const w = 8, x = pos - target(), q = (speed + w * x) * dt, f = Math.exp(-w * dt); // molla amb esmorteïment crític
-    speed = (speed - w * q) * f; pos = target() + (x + q) * f;
+    speed = (speed - w * q) * f; let next = target() + (x + q) * f;
+    if (!jump) { // dit, teclat o barra: el recorregut tampoc no corre més del compte
+      const top = Math.max(1.1, Math.abs(target() - pos) * .9) * dt, go = clamp(next - pos, -top, top);
+      if (go !== next - pos) { next = pos + go; speed = go / dt; }
+    }
+    pos = next;
     // Si l'equip va just, baixa la resolució del dibuix
     slow += dt; if (++frames === 45) { if (slow / 45 > .022 && quality > .5) { quality *= .8; resize(); } frames = slow = 0; }
     if (pos > .5) drop();

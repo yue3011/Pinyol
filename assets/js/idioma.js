@@ -13,6 +13,7 @@
     "Informació": ["Información", "Contact"],
     "Fes scroll per començar": ["Haz scroll para empezar", "Scroll to start"],
     "Llisca per començar": ["Desliza para empezar", "Swipe to start"],
+    "Agafa les figures i arrossega-les": ["Coge las figuras y arrástralas", "Grab the shapes and drag them"],
     "Al pati de l'escola": ["En el patio", "In the playground"],
     "no tothom troba": ["no todo el mundo", "not everyone"],
     "el seu lloc.": ["tiene su sitio.", "finds their place."],
